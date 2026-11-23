@@ -42,6 +42,13 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Outils d'altitude
+        run: pip install rasterio numpy scipy contourpy mapbox-vector-tile shapely pmtiles pillow
+
       - name: Télécharger Planetiler
         run: |
           curl -fsSL -o planetiler.jar \
@@ -66,8 +73,14 @@ jobs:
             # Données d'itinéraire (moteur Rust RustTrip).
             chmod +x bin/rusttrip-tool
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)"
-            # Itinéraires à pied / randonnée.
-            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot
+            # Altitude (Copernicus GLO-30) sur les cases de 1° couvertes par le réseau routier.
+            bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
+            python3 scripts/dem.py fetch "data/$id.cells" "data/dem-$id"
+            python3 scripts/dem.py relief "data/dem-$id" "out/$id-relief.pmtiles"
+            python3 scripts/dem.py contours "data/dem-$id" "out/$id-contours.pmtiles"
+            # Itinéraires à pied / randonnée, avec temps selon la pente.
+            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot --dem "data/dem-$id"
+            rm -rf "data/dem-$id"
             # Index de recherche (lieux, rues, adresses).
             bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
             # Horodatage de génération : permet à l'appli de détecter les mises à jour.

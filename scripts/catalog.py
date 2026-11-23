@@ -52,6 +52,8 @@ def main():
         routing = asset(folder, r["id"] + ".rtg", b"RTRG")
         routing_foot = asset(folder, r["id"] + "-foot.rtg", b"RTRG")
         search = asset(folder, r["id"] + ".rts", b"RTSI")
+        relief = asset(folder, r["id"] + "-relief.pmtiles", b"PMTi")
+        contours = asset(folder, r["id"] + "-contours.pmtiles", b"PMTi")
         date_file = os.path.join(folder, r["id"] + ".date")
         pack_date = open(date_file).read().strip() if os.path.exists(date_file) else date
         packs.append({
@@ -65,6 +67,8 @@ def main():
             "routing": routing,
             "routing_foot": routing_foot,
             "search": search,
+            "relief": relief,
+            "contours": contours,
         })
     json.dump({"format": 1, "generated": date, "packs": packs}, sys.stdout, ensure_ascii=False, indent=2)
 
