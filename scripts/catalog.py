@@ -29,6 +29,18 @@ def pmtiles_bounds(path):
     return [round(w, 5), round(s, 5), round(e, 5), round(n, 5)]
 
 
+def asset(folder, name, magic):
+    """Fichier annexe (itinéraires, recherche) : nom, taille et version de format."""
+    path = os.path.join(folder, name)
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as fh:
+        head = fh.read(8)
+    if head[:4] != magic:
+        return None
+    return {"file": name, "size": os.path.getsize(path), "format": struct.unpack_from("<I", head, 4)[0]}
+
+
 def main():
     regions_file, folder, date = sys.argv[1:4]
     packs = []
@@ -37,28 +49,9 @@ def main():
         if not os.path.exists(f):
             print(f"Absent, ignoré : {f}", file=sys.stderr)
             continue
-        routing = None
-        rtg = os.path.join(folder, r["id"] + ".rtg")
-        if os.path.exists(rtg):
-            with open(rtg, "rb") as fh:
-                head = fh.read(8)
-            if head[:4] == b"RTRG":
-                routing = {
-                    "file": r["id"] + ".rtg",
-                    "size": os.path.getsize(rtg),
-                    "format": struct.unpack_from("<I", head, 4)[0],
-                }
-        search = None
-        rts = os.path.join(folder, r["id"] + ".rts")
-        if os.path.exists(rts):
-            with open(rts, "rb") as fh:
-                head = fh.read(8)
-            if head[:4] == b"RTSI":
-                search = {
-                    "file": r["id"] + ".rts",
-                    "size": os.path.getsize(rts),
-                    "format": struct.unpack_from("<I", head, 4)[0],
-                }
+        routing = asset(folder, r["id"] + ".rtg", b"RTRG")
+        routing_foot = asset(folder, r["id"] + "-foot.rtg", b"RTRG")
+        search = asset(folder, r["id"] + ".rts", b"RTSI")
         date_file = os.path.join(folder, r["id"] + ".date")
         pack_date = open(date_file).read().strip() if os.path.exists(date_file) else date
         packs.append({
@@ -70,6 +63,7 @@ def main():
             "date": pack_date,
             "bounds": pmtiles_bounds(f),
             "routing": routing,
+            "routing_foot": routing_foot,
             "search": search,
         })
     json.dump({"format": 1, "generated": date, "packs": packs}, sys.stdout, ensure_ascii=False, indent=2)
