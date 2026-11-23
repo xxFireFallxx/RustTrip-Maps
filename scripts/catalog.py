@@ -48,6 +48,17 @@ def main():
                     "size": os.path.getsize(rtg),
                     "format": struct.unpack_from("<I", head, 4)[0],
                 }
+        search = None
+        rts = os.path.join(folder, r["id"] + ".rts")
+        if os.path.exists(rts):
+            with open(rts, "rb") as fh:
+                head = fh.read(8)
+            if head[:4] == b"RTSI":
+                search = {
+                    "file": r["id"] + ".rts",
+                    "size": os.path.getsize(rts),
+                    "format": struct.unpack_from("<I", head, 4)[0],
+                }
         date_file = os.path.join(folder, r["id"] + ".date")
         pack_date = open(date_file).read().strip() if os.path.exists(date_file) else date
         packs.append({
@@ -59,6 +70,7 @@ def main():
             "date": pack_date,
             "bounds": pmtiles_bounds(f),
             "routing": routing,
+            "search": search,
         })
     json.dump({"format": 1, "generated": date, "packs": packs}, sys.stdout, ensure_ascii=False, indent=2)
 
