@@ -37,6 +37,17 @@ def main():
         if not os.path.exists(f):
             print(f"Absent, ignoré : {f}", file=sys.stderr)
             continue
+        routing = None
+        rtg = os.path.join(folder, r["id"] + ".rtg")
+        if os.path.exists(rtg):
+            with open(rtg, "rb") as fh:
+                head = fh.read(8)
+            if head[:4] == b"RTRG":
+                routing = {
+                    "file": r["id"] + ".rtg",
+                    "size": os.path.getsize(rtg),
+                    "format": struct.unpack_from("<I", head, 4)[0],
+                }
         packs.append({
             "id": r["id"],
             "name": r["name"],
@@ -45,6 +56,7 @@ def main():
             "size": os.path.getsize(f),
             "date": date,
             "bounds": pmtiles_bounds(f),
+            "routing": routing,
         })
     json.dump({"format": 1, "generated": date, "packs": packs}, sys.stdout, ensure_ascii=False, indent=2)
 

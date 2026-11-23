@@ -8,6 +8,8 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
   Se lance automatiquement à chaque modification de `regions.txt`, ou manuellement :
   onglet **Actions → Générer les cartes → Run workflow**.
   Rafraîchissement automatique le 1er de chaque mois.
+- `bin/rusttrip-tool` : outil du dépôt RustTrip qui prépare les données
+  d'itinéraire (`.rtg`) à partir des mêmes extraits OSM (voir `bin/VERSION`).
 
 L'appli lit la dernière release avec un jeton GitHub en lecture seule
 (*Contents: Read-only*, limité à ce dépôt).

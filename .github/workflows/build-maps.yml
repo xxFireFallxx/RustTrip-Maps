@@ -10,6 +10,7 @@ on:
       - regions.txt
       - scripts/**
       - .github/workflows/build-maps.yml
+      - bin/**
   workflow_dispatch:
     inputs:
       only:
@@ -31,7 +32,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +63,9 @@ jobs:
               --osm-path="data/$id.osm.pbf" \
               --output="out/$id.pmtiles" \
               --download --force --maxzoom=14
+            # Données d'itinéraire (moteur Rust RustTrip).
+            chmod +x bin/rusttrip-tool
+            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)"
             rm -f "data/$id.osm.pbf"
             echo "::endgroup::"
           done
@@ -76,8 +80,8 @@ jobs:
           # Génération partielle : on récupère les autres cartes de la version précédente.
           if gh release view --json tagName >/dev/null 2>&1; then
             mkdir -p prev
-            gh release download --pattern '*.pmtiles' --dir prev || true
-            for f in prev/*.pmtiles; do
+            gh release download --pattern '*.pmtiles' --pattern '*.rtg' --dir prev || true
+            for f in prev/*.pmtiles prev/*.rtg; do
               [ -e "$f" ] || continue
               [ -e "out/$(basename "$f")" ] || mv "$f" out/
             done
@@ -95,9 +99,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="cartes-${DATE}-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" out/*.pmtiles out/catalog.json \
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/catalog.json \
             --title "Cartes du ${DATE}" \
-            --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles)." \
+            --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest
           # Ne garder que les 3 dernières versions pour limiter l'espace utilisé.
           gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read -r old; do
