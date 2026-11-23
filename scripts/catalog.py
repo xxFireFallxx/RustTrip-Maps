@@ -48,13 +48,15 @@ def main():
                     "size": os.path.getsize(rtg),
                     "format": struct.unpack_from("<I", head, 4)[0],
                 }
+        date_file = os.path.join(folder, r["id"] + ".date")
+        pack_date = open(date_file).read().strip() if os.path.exists(date_file) else date
         packs.append({
             "id": r["id"],
             "name": r["name"],
             "group": r["group"],
             "file": r["id"] + ".pmtiles",
             "size": os.path.getsize(f),
-            "date": date,
+            "date": pack_date,
             "bounds": pmtiles_bounds(f),
             "routing": routing,
         })
