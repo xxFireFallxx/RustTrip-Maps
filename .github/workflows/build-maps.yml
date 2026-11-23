@@ -80,6 +80,8 @@ jobs:
             python3 scripts/dem.py contours "data/dem-$id" "out/$id-contours.pmtiles"
             # Itinéraires à pied / randonnée, avec temps selon la pente.
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot --dem "data/dem-$id"
+            # Voiture : reconstruit avec l'altitude (dénivelé, ralentissement dans les fortes pentes).
+            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)" --dem "data/dem-$id"
             rm -rf "data/dem-$id"
             # Index de recherche (lieux, rues, adresses).
             bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
