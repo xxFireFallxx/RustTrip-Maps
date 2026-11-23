@@ -1,8 +1,15 @@
 name: Générer les cartes
 
-# Lancement manuel depuis l'onglet Actions (« Run workflow »),
+# Lancement : à chaque modification de regions.txt (ou du pipeline),
+# manuellement depuis l'onglet Actions (« Run workflow »),
 # et automatiquement le 1er de chaque mois pour rafraîchir les données OSM.
 on:
+  push:
+    branches: [main]
+    paths:
+      - regions.txt
+      - scripts/**
+      - .github/workflows/build-maps.yml
   workflow_dispatch:
     inputs:
       only:
