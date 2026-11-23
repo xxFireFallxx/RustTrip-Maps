@@ -56,15 +56,17 @@ jobs:
             if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $id "; then continue; fi
             echo "::group::$id"
             curl -fsSL -o "data/$id.osm.pbf" "$url"
-            java -Xmx6g -jar planetiler.jar \
+            # Réglages par défaut de Planetiler : adaptés aux extraits par pays.
+            # (--nodemap-type=array est réservé à la planète entière et remplit le disque.)
+            java -Xmx5g -jar planetiler.jar \
               --osm-path="data/$id.osm.pbf" \
               --output="out/$id.pmtiles" \
-              --download --force --maxzoom=14 \
-              --nodemap-type=array --storage=mmap
+              --download --force --maxzoom=14
             rm -f "data/$id.osm.pbf"
             echo "::endgroup::"
           done
           ls -la out
+          df -h .
 
       - name: Reprendre les cartes non régénérées
         if: github.event.inputs.only != ''
