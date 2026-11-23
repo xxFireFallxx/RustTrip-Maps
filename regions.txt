@@ -1,0 +1,6 @@
+# Cartes proposées dans l'appli RustTrip.
+# Une ligne par carte : identifiant | nom affiché | groupe | URL de l'extrait OSM (.osm.pbf)
+# Extraits disponibles : https://download.openstreetmap.fr/extracts/
+# Les lignes commençant par # sont ignorées.
+
+costa_rica | Costa Rica | Amérique centrale | https://download.openstreetmap.fr/extracts/central-america/costa_rica-latest.osm.pbf
