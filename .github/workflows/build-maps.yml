@@ -42,13 +42,6 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Outils d'altitude
-        run: pip install rasterio numpy scipy contourpy mapbox-vector-tile shapely pmtiles pillow
-
       - name: Télécharger Planetiler
         run: |
           curl -fsSL -o planetiler.jar \
@@ -75,9 +68,9 @@ jobs:
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)"
             # Altitude (Copernicus GLO-30) sur les cases de 1° couvertes par le réseau routier.
             bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
-            python3 scripts/dem.py fetch "data/$id.cells" "data/dem-$id"
-            python3 scripts/dem.py relief "data/dem-$id" "out/$id-relief.pmtiles"
-            python3 scripts/dem.py contours "data/dem-$id" "out/$id-contours.pmtiles"
+            bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
+            bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles"
+            bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles"
             # Itinéraires à pied / randonnée, avec temps selon la pente.
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot --dem "data/dem-$id"
             # Voiture : reconstruit avec l'altitude (dénivelé, ralentissement dans les fortes pentes).
@@ -108,7 +101,7 @@ jobs:
             done
             # Les cartes reprises gardent leur date de génération d'origine.
             if [ -f prev/catalog.json ]; then
-              python3 scripts/keep_dates.py prev/catalog.json out
+              bin/rusttrip-tool keep-dates prev/catalog.json out
             fi
           fi
 
@@ -116,7 +109,7 @@ jobs:
         run: |
           DATE=$(date -u +%Y-%m-%d)
           echo "DATE=$DATE" >> "$GITHUB_ENV"
-          python3 scripts/catalog.py regions.txt out "$DATE" > out/catalog.json
+          bin/rusttrip-tool catalog regions.txt out "$DATE" > out/catalog.json
           cat out/catalog.json
 
       - name: Publier la version
