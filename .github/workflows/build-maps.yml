@@ -122,6 +122,7 @@ jobs:
             --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest
           # Ne garder que les 3 dernières versions pour limiter l'espace utilisé.
-          gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read -r old; do
+          # La version « app » (APK de l'appli, mise à jour automatique) n'est jamais supprimée.
+          gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName != "app")] | .[3:][].tagName' | while read -r old; do
             gh release delete "$old" --yes --cleanup-tag
           done
