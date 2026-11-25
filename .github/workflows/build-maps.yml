@@ -73,6 +73,8 @@ jobs:
             bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles"
             # Itinéraires à pied / randonnée, avec temps selon la pente.
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot --dem "data/dem-$id"
+            # Itinéraires à vélo (route et VTT), avec temps selon la pente.
+            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-bike.rtg" "$(date -u +%Y-%m-%d)" --profile bike --dem "data/dem-$id"
             # Voiture : reconstruit avec l'altitude (dénivelé, ralentissement dans les fortes pentes).
             bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)" --dem "data/dem-$id"
             rm -rf "data/dem-$id"
@@ -105,6 +107,25 @@ jobs:
             fi
           fi
 
+      - name: Correctifs depuis la version précédente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Mise à jour légère : l'appli applique un correctif à la carte de base déjà
+          # installée au lieu de la retélécharger entière (seul ce qui a changé).
+          mkdir -p prevp
+          if gh release download --pattern catalog.json --dir prevp 2>/dev/null; then
+            for f in out/*.pmtiles; do
+              id=$(basename "$f" .pmtiles)
+              case "$id" in *-relief|*-contours) continue ;; esac
+              gh release download --pattern "$id.pmtiles" --dir prevp --clobber 2>/dev/null || continue
+              cmp -s "prevp/$id.pmtiles" "$f" || \
+                bin/rusttrip-tool patch-make "prevp/$id.pmtiles" "$f" prevp/catalog.json "$id" out || true
+              rm -f "prevp/$id.pmtiles"
+            done
+          fi
+          ls -la out/*.zpatch 2>/dev/null || echo "Aucun correctif."
+
       - name: Catalogue
         run: |
           DATE=$(date -u +%Y-%m-%d)
@@ -117,7 +138,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="cartes-${DATE}-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts out/catalog.json \
+          PATCHES=$(ls out/*.zpatch 2>/dev/null || true)
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $PATCHES out/catalog.json \
             --title "Cartes du ${DATE}" \
             --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest
