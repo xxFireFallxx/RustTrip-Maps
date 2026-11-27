@@ -4,3 +4,4 @@
 # Les lignes commençant par # sont ignorées.
 
 costa_rica | Costa Rica | Amérique centrale | https://download.openstreetmap.fr/extracts/central-america/costa_rica-latest.osm.pbf
+argentina | Argentine | Amérique du Sud | https://download.openstreetmap.fr/extracts/south-america/argentina-latest.osm.pbf

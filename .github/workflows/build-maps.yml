@@ -47,6 +47,15 @@ jobs:
           curl -fsSL -o planetiler.jar \
             "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
 
+      - name: Libérer de la place sur le disque
+        run: |
+          # Grands pays (Argentine : ~9 Go d'altitudes, cartes de plusieurs Go) : on retire
+          # les outils préinstallés inutiles ici (.NET, Android, Haskell, CodeQL…).
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
+          df -h /
+
       - name: Générer les packs PMTiles
         env:
           ONLY: ${{ github.event.inputs.only }}
