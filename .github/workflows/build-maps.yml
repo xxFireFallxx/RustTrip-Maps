@@ -47,7 +47,7 @@ jobs:
           curl -fsSL -o planetiler.jar \
             "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
 
-      - name: Installer osmium (assemblage des régions)
+      - name: Installer osmium (découpe des régions)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
 
       - name: Libérer de la place sur le disque
@@ -68,15 +68,23 @@ jobs:
             id=$(echo "$id" | xargs); url=$(echo "$url" | xargs)
             if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $id "; then continue; fi
             echo "::group::$id"
-            # Une ou plusieurs URL : une région de grand pays assemble plusieurs provinces.
+            # Une URL : l'extrait de la carte. Région d'un grand pays : l'extrait du pays
+            # (téléchargé une fois pour toutes ses régions), puis les contours .poly de
+            # ses provinces, réunis et découpés dans le pays (même version des données
+            # partout, chemins frontaliers entiers pour passer d'une région à l'autre).
             set -- $url
             if [ "$#" -eq 1 ]; then
               curl -fsSL -o "data/$id.osm.pbf" "$1"
             else
+              src="data/pays-$(basename "$1")"
+              [ -f "$src" ] || curl -fsSL -o "$src" "$1"
+              shift
               k=0
-              for u in "$@"; do curl -fsSL -o "data/$id-part$k.osm.pbf" "$u"; k=$((k + 1)); done
-              osmium merge data/$id-part*.osm.pbf -o "data/$id.osm.pbf" --overwrite
-              rm -f data/$id-part*.osm.pbf
+              for u in "$@"; do curl -fsSL -o "data/$id-$k.poly" "$u"; k=$((k + 1)); done
+              chmod +x bin/rusttrip-tool
+              bin/rusttrip-tool poly-merge "data/$id.poly" data/$id-*.poly
+              osmium extract -p "data/$id.poly" -s complete_ways --overwrite -o "data/$id.osm.pbf" "$src"
+              rm -f data/$id-*.poly "data/$id.poly"
             fi
             # Réglages par défaut de Planetiler : adaptés aux extraits par pays.
             # (--nodemap-type=array est réservé à la planète entière et remplit le disque.)
