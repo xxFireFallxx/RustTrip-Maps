@@ -3,6 +3,9 @@ name: Générer les cartes
 # Lancement : à chaque modification de regions.txt (ou du pipeline),
 # manuellement depuis l'onglet Actions (« Run workflow »),
 # et automatiquement le 1er de chaque mois pour rafraîchir les données OSM.
+# Sur un envoi, seules les cartes nouvelles ou modifiées sont générées (les autres
+# sont reprises de la version précédente) ; toutes si le format change (bin/VERSION)
+# ou si le message de commit contient « [toutes] ».
 on:
   push:
     branches: [main]
@@ -36,6 +39,8 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -59,73 +64,70 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
           df -h /
 
-      - name: Générer les packs PMTiles
+      - name: Choisir les cartes à générer
         env:
-          ONLY: ${{ github.event.inputs.only }}
+          INPUT_ONLY: ${{ github.event.inputs.only }}
+          BEFORE: ${{ github.event.before }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          only=""
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            only="$INPUT_ONLY"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [[ "$MESSAGE" == *"[toutes]"* ]]; then
+              echo "Demandé dans le commit : toutes les cartes."
+            elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              echo "Envoi précédent inconnu : toutes les cartes."
+            elif ! git diff --quiet "$BEFORE" HEAD -- bin/VERSION; then
+              echo "Format des données changé : toutes les cartes."
+            else
+              # Lignes de regions.txt ajoutées ou modifiées par l'envoi…
+              changed=$(git diff -U0 "$BEFORE" HEAD -- regions.txt | grep '^+[^+]' | sed 's/^+//' \
+                | grep -v '^\s*#' | grep -v '^\s*$' | cut -d'|' -f1 | xargs || true)
+              # … et cartes absentes de la dernière version publiée.
+              mkdir -p prevc
+              gh release download --pattern catalog.json --dir prevc 2>/dev/null || true
+              missing=""
+              for id in $(grep -v '^\s*#' regions.txt | grep -v '^\s*$' | cut -d'|' -f1 | xargs); do
+                grep -q "\"$id\.pmtiles\"" prevc/catalog.json 2>/dev/null || missing="$missing $id"
+              done
+              only=$(echo $changed $missing | tr ' ' '\n' | sort -u | xargs)
+              if [ -z "$only" ]; then
+                echo "Aucune carte nouvelle ou modifiée : rien à générer (l'outil servira à la prochaine génération)."
+                echo "SKIP=1" >> "$GITHUB_ENV"
+              fi
+            fi
+          fi
+          echo "ONLY=$only" >> "$GITHUB_ENV"
+          echo "Cartes à générer : ${only:-toutes}"
+
+      - name: Générer les packs PMTiles
+        if: env.SKIP != '1'
         run: |
           mkdir -p out data
-          grep -v '^\s*#' regions.txt | grep -v '^\s*$' | while IFS='|' read -r id name group url; do
+          chmod +x bin/rusttrip-tool scripts/region.sh
+          failed=""
+          while IFS='|' read -r id name group url; do
             id=$(echo "$id" | xargs); url=$(echo "$url" | xargs)
             if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $id "; then continue; fi
             echo "::group::$id"
-            # Une URL : l'extrait de la carte. Région d'un grand pays : l'extrait du pays
-            # (téléchargé une fois pour toutes ses régions), puis les contours .poly de
-            # ses provinces, réunis et découpés dans le pays (même version des données
-            # partout, chemins frontaliers entiers pour passer d'une région à l'autre).
-            set -- $url
-            if [ "$#" -eq 1 ]; then
-              curl -fsSL -o "data/$id.osm.pbf" "$1"
+            # Une carte en échec n'arrête pas les autres : sa version précédente est reprise.
+            if scripts/region.sh "$id" "$url" < /dev/null; then
+              echo "::endgroup::"
             else
-              src="data/pays-$(basename "$1")"
-              [ -f "$src" ] || curl -fsSL -o "$src" "$1"
-              shift
-              k=0; clip=""
-              # « bbox=… » : ne garder que la partie des contours dans ce rectangle
-              # (îles lointaines d'une province, ex. l'île de Pâques avec Valparaíso).
-              for u in "$@"; do
-                case "$u" in
-                  bbox=*) clip="$u" ;;
-                  *) curl -fsSL -o "data/$id-$k.poly" "$u"; k=$((k + 1)) ;;
-                esac
-              done
-              chmod +x bin/rusttrip-tool
-              bin/rusttrip-tool poly-merge "data/$id.poly" data/$id-*.poly $clip
-              osmium extract -p "data/$id.poly" -s complete_ways --overwrite -o "data/$id.osm.pbf" "$src"
-              rm -f data/$id-*.poly "data/$id.poly"
+              echo "::endgroup::"
+              echo "::warning::$id : échec de la génération, version précédente gardée"
+              rm -rf out/$id.* out/$id-*.* data/$id.* data/$id-* "data/dem-$id"
+              failed="$failed $id"
             fi
-            # Réglages par défaut de Planetiler : adaptés aux extraits par pays.
-            # (--nodemap-type=array est réservé à la planète entière et remplit le disque.)
-            java -Xmx5g -jar planetiler.jar \
-              --osm-path="data/$id.osm.pbf" \
-              --output="out/$id.pmtiles" \
-              --download --force --maxzoom=14
-            # Données d'itinéraire (moteur Rust RustTrip).
-            chmod +x bin/rusttrip-tool
-            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)"
-            # Altitude (Copernicus GLO-30) sur les cases de 1° couvertes par le réseau routier.
-            bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
-            bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
-            bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles"
-            bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles"
-            # Itinéraires à pied / randonnée, avec temps selon la pente.
-            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$(date -u +%Y-%m-%d)" --profile foot --dem "data/dem-$id"
-            # Itinéraires à vélo (route et VTT), avec temps selon la pente.
-            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-bike.rtg" "$(date -u +%Y-%m-%d)" --profile bike --dem "data/dem-$id"
-            # Voiture : reconstruit avec l'altitude (dénivelé, ralentissement dans les fortes pentes).
-            bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$(date -u +%Y-%m-%d)" --dem "data/dem-$id"
-            rm -rf "data/dem-$id"
-            # Index de recherche (lieux, rues, adresses).
-            bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
-            # Horodatage de génération : permet à l'appli de détecter les mises à jour.
-            date -u +"%Y-%m-%d %H:%M" > "out/$id.date"
-            rm -f "data/$id.osm.pbf"
-            echo "::endgroup::"
-          done
+          done < <(grep -v '^\s*#' regions.txt | grep -v '^\s*$')
+          echo "FAILED=$(echo $failed)" >> "$GITHUB_ENV"
           ls -la out
           df -h .
 
       - name: Reprendre les cartes non régénérées
-        if: github.event.inputs.only != ''
+        if: env.SKIP != '1' && (env.ONLY != '' || env.FAILED != '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -144,6 +146,7 @@ jobs:
           fi
 
       - name: Correctifs depuis la version précédente
+        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -163,6 +166,7 @@ jobs:
           ls -la out/*.zpatch 2>/dev/null || echo "Aucun correctif."
 
       - name: Catalogue
+        if: env.SKIP != '1'
         run: |
           DATE=$(date -u +%Y-%m-%d)
           echo "DATE=$DATE" >> "$GITHUB_ENV"
@@ -170,6 +174,7 @@ jobs:
           cat out/catalog.json
 
       - name: Publier la version
+        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -184,3 +189,9 @@ jobs:
           gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName != "app")] | .[3:][].tagName' | while read -r old; do
             gh release delete "$old" --yes --cleanup-tag
           done
+
+      - name: Signaler les échecs
+        if: env.FAILED != ''
+        run: |
+          echo "::error::Cartes non régénérées (version précédente publiée à la place) : $FAILED"
+          exit 1
