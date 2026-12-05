@@ -160,11 +160,11 @@ jobs:
               case "$f" in *.rtd) echo " $DETAILS " | grep -q " $id " && continue ;; esac
               [ -e "out/$(basename "$f")" ] || mv "$f" out/
             done
-            rm -rf prev
             # Les cartes reprises gardent leur date de génération d'origine.
             if [ -f prev/catalog.json ]; then
               bin/rusttrip-tool keep-dates prev/catalog.json out
             fi
+            rm -rf prev
           fi
 
       - name: Détails des lieux des cartes reprises
