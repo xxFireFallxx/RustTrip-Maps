@@ -4,8 +4,10 @@ name: Générer les cartes
 # manuellement depuis l'onglet Actions (« Run workflow »),
 # et automatiquement le 1er de chaque mois pour rafraîchir les données OSM.
 # Sur un envoi, seules les cartes nouvelles ou modifiées sont générées (les autres
-# sont reprises de la version précédente) ; toutes si le format change (bin/VERSION)
-# ou si le message de commit contient « [toutes] ».
+# sont reprises de la version précédente) ; toutes si le format des graphes ou de la
+# recherche change (bin/VERSION) ou si le message de commit contient « [toutes] ».
+# Cartes reprises sans détails des lieux (ou format des détails changé) : seuls les
+# détails sont produits, en quelques minutes.
 on:
   push:
     branches: [main]
@@ -79,7 +81,8 @@ jobs:
               echo "Demandé dans le commit : toutes les cartes."
             elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
               echo "Envoi précédent inconnu : toutes les cartes."
-            elif ! git diff --quiet "$BEFORE" HEAD -- bin/VERSION; then
+            elif [ "$(git show "$BEFORE:bin/VERSION" 2>/dev/null | grep -o 'graphe : [0-9]*\|recherche : [0-9]*')" != \
+                   "$(grep -o 'graphe : [0-9]*\|recherche : [0-9]*' bin/VERSION)" ]; then
               echo "Format des données changé : toutes les cartes."
             else
               # Lignes de regions.txt ajoutées ou modifiées par l'envoi…
@@ -93,6 +96,21 @@ jobs:
                 grep -q "\"$id\.pmtiles\"" prevc/catalog.json 2>/dev/null || missing="$missing $id"
               done
               only=$(echo $changed $missing | tr ' ' '\n' | sort -u | xargs)
+              # Détails des lieux absents de la version publiée, ou d'un ancien format.
+              fmt=$(grep -o 'détails : [0-9]*' bin/VERSION | grep -o '[0-9]*' || echo 0)
+              details=""
+              for id in $(grep -v '^\s*#' regions.txt | grep -v '^\s*$' | cut -d'|' -f1 | xargs); do
+                echo " $only " | grep -q " $id " && continue
+                jq -e --arg f "$id.rtd" --argjson v "$fmt" \
+                  '[.packs[] | select(.details.file == $f and .details.format == $v)] | length > 0' \
+                  prevc/catalog.json >/dev/null 2>&1 || details="$details $id"
+              done
+              details=$(echo $details)
+              echo "DETAILS=$details" >> "$GITHUB_ENV"
+              [ -n "$details" ] && echo "Détails des lieux seuls : $details"
+              # Rien à générer en entier mais des détails à produire : aucune carte complète
+              # (« - » ne correspond à aucun identifiant ; vide voudrait dire toutes).
+              if [ -z "$only" ] && [ -n "$details" ]; then only="-"; fi
               if [ -z "$only" ]; then
                 echo "Aucune carte nouvelle ou modifiée : rien à générer (l'outil servira à la prochaine génération)."
                 echo "SKIP=1" >> "$GITHUB_ENV"
@@ -134,16 +152,35 @@ jobs:
           # Génération partielle : on récupère les autres cartes de la version précédente.
           if gh release view --json tagName >/dev/null 2>&1; then
             mkdir -p prev
-            gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern catalog.json --dir prev || true
-            for f in prev/*.pmtiles prev/*.rtg prev/*.rts; do
+            gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern '*.rtd' --pattern catalog.json --dir prev || true
+            for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd; do
               [ -e "$f" ] || continue
+              id=$(basename "$f"); id=${id%%.*}
+              # Détails à refaire (absents ou ancien format) : pas de reprise.
+              case "$f" in *.rtd) echo " $DETAILS " | grep -q " $id " && continue ;; esac
               [ -e "out/$(basename "$f")" ] || mv "$f" out/
             done
+            rm -rf prev
             # Les cartes reprises gardent leur date de génération d'origine.
             if [ -f prev/catalog.json ]; then
               bin/rusttrip-tool keep-dates prev/catalog.json out
             fi
           fi
+
+      - name: Détails des lieux des cartes reprises
+        if: env.SKIP != '1' && env.DETAILS != ''
+        run: |
+          while IFS='|' read -r id name group url; do
+            id=$(echo "$id" | xargs); url=$(echo "$url" | xargs)
+            echo " $DETAILS " | grep -q " $id " || continue
+            [ -e "out/$id.pmtiles" ] || continue
+            echo "::group::$id (détails)"
+            scripts/details.sh "$id" "$url" < /dev/null || echo "::warning::$id : détails des lieux non produits"
+            rm -f "data/$id.osm.pbf"
+            echo "::endgroup::"
+          done < <(grep -v '^\s*#' regions.txt | grep -v '^\s*$')
+          rm -f data/pays-*
+          ls -la out/*.rtd 2>/dev/null || true
 
       - name: Correctifs depuis la version précédente
         if: env.SKIP != '1'
@@ -180,7 +217,8 @@ jobs:
         run: |
           TAG="cartes-${DATE}-${GITHUB_RUN_NUMBER}"
           PATCHES=$(ls out/*.zpatch 2>/dev/null || true)
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $PATCHES out/catalog.json \
+          DETAILS_FILES=$(ls out/*.rtd 2>/dev/null || true)
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $DETAILS_FILES $PATCHES out/catalog.json \
             --title "Cartes du ${DATE}" \
             --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest
