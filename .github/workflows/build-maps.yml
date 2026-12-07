@@ -160,9 +160,18 @@ jobs:
               case "$f" in *.rtd) echo " $DETAILS " | grep -q " $id " && continue ;; esac
               [ -e "out/$(basename "$f")" ] || mv "$f" out/
             done
-            # Les cartes reprises gardent leur date de génération d'origine.
+            # Les cartes reprises gardent leur date de génération d'origine : catalogues des
+            # versions précédentes, la plus récente d'abord (un fond de carte inchangé garde
+            # la date de sa première publication).
             if [ -f prev/catalog.json ]; then
-              bin/rusttrip-tool keep-dates prev/catalog.json out
+              older=""
+              n=0
+              for tag in $(gh release list --limit 4 --json tagName -q '.[].tagName' | tail -n +2); do
+                n=$((n + 1))
+                gh release download "$tag" --pattern catalog.json --output "prev/older-$n.json" || break
+                older="$older prev/older-$n.json"
+              done
+              bin/rusttrip-tool keep-dates out prev/catalog.json $older
             fi
             rm -rf prev
           fi
