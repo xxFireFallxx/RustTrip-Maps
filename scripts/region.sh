@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Génère une carte complète (fond, relief, itinéraires, recherche, détails) dans out/.
+# Génère une carte complète (fond, relief, couverture du sol, itinéraires, recherche, détails) dans out/.
 # Usage : scripts/region.sh <id> "<url> [contours .poly…] [bbox=…]"
 # S'arrête à la première erreur : la génération continue alors avec les autres
 # cartes et reprend la version précédente de celle-ci.
@@ -22,6 +22,9 @@ bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
 bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
 bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles"
 bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles"
+# Couverture du sol (ESA WorldCover) : un échec n'empêche pas la carte (sans végétation).
+bin/rusttrip-tool landcover "data/$id.cells" "out/$id-landcover.pmtiles" \
+  || { echo "::warning::$id : couverture du sol non produite"; rm -f "out/$id-landcover.pmtiles"; }
 # Itinéraires à pied / randonnée, avec temps selon la pente.
 bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$day" --profile foot --dem "data/dem-$id"
 # Itinéraires à vélo (route et VTT), avec temps selon la pente.
