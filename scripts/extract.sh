@@ -18,7 +18,13 @@ if [ "$#" -eq 1 ]; then
   fetch "data/$id.osm.pbf" "$1"
 else
   src="data/pays-$(basename "$1")"
-  if [ ! -f "$src" ]; then fetch "$src.part" "$1" && mv "$src.part" "$src"; fi
+  # Pays introuvable pour une région précédente : inutile de réessayer pendant
+  # plusieurs minutes pour chacune des suivantes.
+  if [ -f "$src.echec" ]; then echo "Extrait du pays indisponible : $1" >&2; exit 1; fi
+  if [ ! -f "$src" ]; then
+    fetch "$src.part" "$1" || { touch "$src.echec"; exit 1; }
+    mv "$src.part" "$src"
+  fi
   shift
   k=0; clip=""
   # « bbox=… » : ne garder que la partie des contours dans ce rectangle
