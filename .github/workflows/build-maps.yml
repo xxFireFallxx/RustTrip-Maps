@@ -85,6 +85,10 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             only="$INPUT_ONLY"
           elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [[ "$MESSAGE" == *"[relief]"* ]]; then
+              # Relief, courbes et couverture du sol recalculés même si l'emprise n'a pas changé.
+              echo "RASTERS_REFRESH=1" >> "$GITHUB_ENV"
+            fi
             if [[ "$MESSAGE" == *"[toutes]"* ]]; then
               echo "Demandé dans le commit : toutes les cartes."
             elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
@@ -130,6 +134,8 @@ jobs:
 
       - name: Générer les packs PMTiles
         if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }} # relief et courbes repris de la version précédente
         run: |
           mkdir -p out data
           chmod +x bin/rusttrip-tool scripts/region.sh
@@ -170,13 +176,20 @@ jobs:
           if gh release view --json tagName >/dev/null 2>&1; then
             mkdir -p prev
             gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern '*.rtd' \
-              --pattern '*.zpatch' --pattern catalog.json --dir prev || true
+              --pattern '*.cells' --pattern '*.zpatch' --pattern catalog.json --dir prev || true
             reused=""
-            for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd; do
+            # Cartes générées ici : leurs itinéraires sont dans un seul fichier (anciens
+            # fichiers à pied et vélo séparés à ne pas reprendre).
+            generated=" $(ls out/*.rtg 2>/dev/null | xargs -r -n1 basename | sed 's/\.rtg$//' | xargs) "
+            for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd prev/*.cells; do
               [ -e "$f" ] || continue
               id=$(basename "$f"); id=${id%%.*}
               # Détails à refaire (absents ou ancien format) : pas de reprise.
               case "$f" in *.rtd) echo " $DETAILS " | grep -q " $id " && continue ;; esac
+              case "$f" in *-foot.rtg | *-bike.rtg)
+                base=${id%-foot}; base=${base%-bike}
+                echo "$generated" | grep -q " $base " && continue ;;
+              esac
               [ -e "out/$(basename "$f")" ] && continue
               mv "$f" out/
               case "$f" in *.pmtiles) reused="$reused $id" ;; esac
@@ -257,7 +270,8 @@ jobs:
           TAG="cartes-${DATE}-${GITHUB_RUN_NUMBER}"
           PATCHES=$(ls out/*.zpatch 2>/dev/null || true)
           DETAILS_FILES=$(ls out/*.rtd 2>/dev/null || true)
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $DETAILS_FILES $PATCHES out/catalog.json \
+          CELLS=$(ls out/*.cells 2>/dev/null || true)
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $DETAILS_FILES $PATCHES $CELLS out/catalog.json \
             --title "Cartes du ${DATE}" \
             --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest

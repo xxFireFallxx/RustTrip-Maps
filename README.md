@@ -12,7 +12,12 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
 - Extraits OSM : openstreetmap.fr (Geofabrik refuse les machines de GitHub) ; les grands pays
   sont découpés en régions dans l'extrait du pays avec les contours `.poly`.
 - `bin/rusttrip-tool` : outil du dépôt RustTrip qui prépare les données
-  d'itinéraire (`.rtg`) à partir des mêmes extraits OSM (voir `bin/VERSION`).
+  d'itinéraire (`.rtg`, un seul fichier pour voiture, à pied et vélo) à partir des
+  mêmes extraits OSM (voir `bin/VERSION`).
+- Relief, courbes de niveau et couverture du sol ne dépendent pas d'OSM : repris de la
+  version précédente tant que l'emprise de la carte (`.cells`) et leur version de calcul
+  (`rasters` dans `bin/VERSION`) ne changent pas. « [relief] » dans le message de commit
+  les fait recalculer.
 
 L'appli lit la dernière release avec un jeton GitHub en lecture seule
 (*Contents: Read-only*, limité à ce dépôt).

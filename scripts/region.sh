@@ -10,26 +10,45 @@ url=$2
 scripts/extract.sh "$id" "$url"
 # Réglages par défaut de Planetiler : adaptés aux extraits par pays.
 # (--nodemap-type=array est réservé à la planète entière et remplit le disque.)
+# Numéros de maison (couche « housenumber ») : pas affichés par l'appli, qui trouve
+# les adresses avec son propre index de recherche ; lourds au zoom 14.
 java -Xmx5g -jar planetiler.jar \
   --osm-path="data/$id.osm.pbf" \
   --output="out/$id.pmtiles" \
-  --download --force --maxzoom=14
+  --download --force --maxzoom=14 --exclude-layers=housenumber
 day=$(date -u +%Y-%m-%d)
-# Données d'itinéraire (moteur Rust RustTrip).
+# Itinéraires (moteur Rust RustTrip) : voiture, à pied et vélo dans un seul fichier,
+# d'abord sans l'altitude pour connaître l'emprise.
 bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$day"
-# Altitude (Copernicus GLO-30) sur les cases de 1° couvertes par le réseau routier.
+# Altitude (Copernicus GLO-30) sur les cases de 1° couvertes par les routes et sentiers.
 bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
 bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
-bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles"
-bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles"
+# Relief, courbes de niveau et couverture du sol ne dépendent pas d'OpenStreetMap : repris
+# de la version précédente si l'emprise (et la version de leur calcul) n'a pas changé.
+{ grep -o 'rasters : [0-9]*' bin/VERSION || echo 'rasters : 0'; cat "data/$id.cells"; } > "out/$id.cells"
+reused=""
+if [ -z "${RASTERS_REFRESH:-}" ] && gh release download --pattern "$id.cells" --dir "data/prev-$id" 2>/dev/null \
+  && cmp -s "data/prev-$id/$id.cells" "out/$id.cells"; then
+  gh release download --pattern "$id-relief.pmtiles" --pattern "$id-contours.pmtiles" \
+    --pattern "$id-landcover.pmtiles" --dir "data/prev-$id" 2>/dev/null || true
+  for f in relief contours landcover; do
+    if [ -f "data/prev-$id/$id-$f.pmtiles" ]; then
+      mv "data/prev-$id/$id-$f.pmtiles" out/
+      reused="$reused $f"
+    fi
+  done
+  echo "Emprise inchangée : repris de la version précédente :${reused:- rien}"
+fi
+rm -rf "data/prev-$id"
+case "$reused" in *relief*) ;; *) bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles" ;; esac
+case "$reused" in *contours*) ;; *) bin/rusttrip-tool contours "data/dem-$id" "out/$id-contours.pmtiles" ;; esac
 # Couverture du sol (ESA WorldCover) : un échec n'empêche pas la carte (sans végétation).
-bin/rusttrip-tool landcover "data/$id.cells" "out/$id-landcover.pmtiles" \
-  || { echo "::warning::$id : couverture du sol non produite"; rm -f "out/$id-landcover.pmtiles"; }
-# Itinéraires à pied / randonnée, avec temps selon la pente.
-bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-foot.rtg" "$day" --profile foot --dem "data/dem-$id"
-# Itinéraires à vélo (route et VTT), avec temps selon la pente.
-bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id-bike.rtg" "$day" --profile bike --dem "data/dem-$id"
-# Voiture : reconstruit avec l'altitude (dénivelé, ralentissement dans les fortes pentes).
+case "$reused" in *landcover*) ;; *)
+  bin/rusttrip-tool landcover "data/$id.cells" "out/$id-landcover.pmtiles" \
+    || { echo "::warning::$id : couverture du sol non produite"; rm -f "out/$id-landcover.pmtiles"; } ;;
+esac
+# Itinéraires refaits avec l'altitude : temps selon la pente (marche, vélo, fortes pentes
+# en voiture) et dénivelé.
 bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$day" --dem "data/dem-$id"
 rm -rf "data/dem-$id"
 # Index de recherche (lieux, rues, adresses).
