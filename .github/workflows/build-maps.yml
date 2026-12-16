@@ -8,6 +8,10 @@ name: Générer les cartes
 # recherche change (bin/VERSION) ou si le message de commit contient « [toutes] ».
 # Cartes reprises sans détails des lieux (ou format des détails changé) : seuls les
 # détails sont produits, en quelques minutes.
+# Durée : une tâche GitHub est limitée à 6 h. Passé GENERATION_BUDGET_MIN minutes, on ne
+# commence plus de nouvelle carte : la version est publiée avec les cartes déjà faites
+# (les autres reprises de la version précédente), puis une nouvelle génération est lancée
+# pour les cartes restantes (génération mensuelle de tous les pays en plusieurs fois).
 on:
   push:
     branches: [main]
@@ -27,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # relancer la génération pour les cartes restantes
 
 concurrency:
   group: build-maps
@@ -34,11 +39,14 @@ concurrency:
 
 env:
   PLANETILER_VERSION: "0.9.3"
+  # Plus de nouvelle carte après ce délai (la plus longue, Australie-Occidentale ou
+  # Patagonie, prend moins d'une heure ; la publication environ une demi-heure).
+  GENERATION_BUDGET_MIN: "200"
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -126,9 +134,16 @@ jobs:
           mkdir -p out data
           chmod +x bin/rusttrip-tool scripts/region.sh
           failed=""
+          later=""
+          deadline=$(( $(date +%s) + GENERATION_BUDGET_MIN * 60 ))
           while IFS='|' read -r id name group url; do
             id=$(echo "$id" | xargs); url=$(echo "$url" | xargs)
             if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $id "; then continue; fi
+            # Délai dépassé : carte laissée à la génération suivante (lancée à la fin).
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              later="$later $id"
+              continue
+            fi
             echo "::group::$id"
             # Une carte en échec n'arrête pas les autres : sa version précédente est reprise.
             if scripts/region.sh "$id" "$url" < /dev/null; then
@@ -141,24 +156,39 @@ jobs:
             fi
           done < <(grep -v '^\s*#' regions.txt | grep -v '^\s*$')
           echo "FAILED=$(echo $failed)" >> "$GITHUB_ENV"
+          echo "LATER=$(echo $later)" >> "$GITHUB_ENV"
+          [ -n "$later" ] && echo "::notice::Délai atteint, cartes générées ensuite :$later"
           ls -la out
           df -h .
 
       - name: Reprendre les cartes non régénérées
-        if: env.SKIP != '1' && (env.ONLY != '' || env.FAILED != '')
+        if: env.SKIP != '1' && (env.ONLY != '' || env.FAILED != '' || env.LATER != '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Génération partielle : on récupère les autres cartes de la version précédente.
           if gh release view --json tagName >/dev/null 2>&1; then
             mkdir -p prev
-            gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern '*.rtd' --pattern catalog.json --dir prev || true
+            gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern '*.rtd' \
+              --pattern '*.zpatch' --pattern catalog.json --dir prev || true
+            reused=""
             for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd; do
               [ -e "$f" ] || continue
               id=$(basename "$f"); id=${id%%.*}
               # Détails à refaire (absents ou ancien format) : pas de reprise.
               case "$f" in *.rtd) echo " $DETAILS " | grep -q " $id " && continue ;; esac
-              [ -e "out/$(basename "$f")" ] || mv "$f" out/
+              [ -e "out/$(basename "$f")" ] && continue
+              mv "$f" out/
+              case "$f" in *.pmtiles) reused="$reused $id" ;; esac
+            done
+            # Correctif d'une carte reprise telle quelle (depuis la version d'avant) : gardé,
+            # sinon une génération en plusieurs fois obligerait à tout retélécharger.
+            for f in prev/*.pmtiles.zpatch; do
+              [ -e "$f" ] || continue
+              id=$(basename "$f" .pmtiles.zpatch)
+              echo " $reused " | grep -q " $id " || continue
+              jq -e --arg id "$id" '.packs[] | select(.id == $id) | .patch | select(. != null)' \
+                prev/catalog.json > "out/$id.patch.json" && mv "$f" out/ || rm -f "out/$id.patch.json"
             done
             # Les cartes reprises gardent leur date de génération d'origine : catalogues des
             # versions précédentes, la plus récente d'abord (un fond de carte inchangé garde
@@ -236,6 +266,15 @@ jobs:
           gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName != "app")] | .[3:][].tagName' | while read -r old; do
             gh release delete "$old" --yes --cleanup-tag
           done
+
+      - name: Lancer la génération des cartes restantes
+        if: env.SKIP != '1' && env.LATER != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Démarre après celle-ci (même groupe de concurrence) et reprend la version
+          # qui vient d'être publiée pour toutes les autres cartes.
+          gh workflow run build-maps.yml --ref "$GITHUB_REF_NAME" -f only="$LATER"
 
       - name: Signaler les échecs
         if: env.FAILED != ''

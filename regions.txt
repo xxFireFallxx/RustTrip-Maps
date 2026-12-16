@@ -1,6 +1,6 @@
 # Cartes proposées dans l'appli RustTrip.
 # Une ligne par carte : identifiant | nom affiché | groupe | URL de l'extrait OSM (.osm.pbf)
-# Extraits disponibles : https://download.openstreetmap.fr/extracts/
+# Extraits disponibles : https://download.openstreetmap.fr/extracts/ et https://download.geofabrik.de/
 # Les lignes commençant par # sont ignorées.
 costa_rica | Costa Rica | Amérique centrale | https://download.openstreetmap.fr/extracts/central-america/costa_rica-latest.osm.pbf
 # Grand pays découpé en régions : URL de l'extrait du pays, puis contours (.poly) des
@@ -19,3 +19,12 @@ chile_centro | Centre (Santiago, Valparaíso, O'Higgins, Maule) | Chili | https:
 chile_sur | Sud (Concepción, Pucón, Valdivia, Puerto Montt, Chiloé) | Chili | https://download.openstreetmap.fr/extracts/south-america/chile-latest.osm.pbf https://download.openstreetmap.fr/polygons/south-america/chile/nuble.poly https://download.openstreetmap.fr/polygons/south-america/chile/biobio.poly https://download.openstreetmap.fr/polygons/south-america/chile/araucania.poly https://download.openstreetmap.fr/polygons/south-america/chile/los_rios.poly https://download.openstreetmap.fr/polygons/south-america/chile/los_lagos.poly
 chile_austral | Patagonie (Carretera Austral, Torres del Paine, Punta Arenas) | Chili | https://download.openstreetmap.fr/extracts/south-america/chile-latest.osm.pbf https://download.openstreetmap.fr/polygons/south-america/chile/aysen.poly https://download.openstreetmap.fr/polygons/south-america/chile/magallanes.poly
 chile_rapa_nui | Île de Pâques (Rapa Nui) | Chili | https://download.openstreetmap.fr/extracts/south-america/chile-latest.osm.pbf https://download.openstreetmap.fr/polygons/south-america/chile/valparaiso.poly bbox=-110,-28,-108,-26
+# Australie : extrait du pays et contours des États (Geofabrik). Les îles lointaines
+# (Lord Howe pour la Nouvelle-Galles du Sud, Macquarie pour la Tasmanie) sont écartées.
+australia_nsw | Nouvelle-Galles du Sud et Canberra (Sydney, Blue Mountains, Byron Bay) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/new-south-wales.poly https://download.geofabrik.de/australia-oceania/australia/act.poly bbox=140,-38,154.5,-27.9
+australia_victoria | Victoria (Melbourne, Great Ocean Road, Grampians) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/victoria.poly
+australia_queensland | Queensland (Brisbane, Gold Coast, Whitsundays, Cairns) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/queensland.poly
+australia_tasmania | Tasmanie (Hobart, Cradle Mountain, Freycinet) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/tasmania.poly bbox=143,-44.5,149,-39
+australia_south | Australie-Méridionale (Adelaide, Kangaroo Island, Flinders Ranges, Coober Pedy) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/south-australia.poly
+australia_north | Territoire du Nord (Darwin, Kakadu, Alice Springs, Uluru) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/northern-territory.poly
+australia_west | Australie-Occidentale (Perth, Margaret River, Ningaloo, Kimberley) | Australie | https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia/western-australia.poly
