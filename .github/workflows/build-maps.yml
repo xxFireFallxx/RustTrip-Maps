@@ -203,6 +203,13 @@ jobs:
               jq -e --arg id "$id" '.packs[] | select(.id == $id) | .patch | select(. != null)' \
                 prev/catalog.json > "out/$id.patch.json" && mv "$f" out/ || rm -f "out/$id.patch.json"
             done
+            for f in prev/*.rtg.zpatch; do
+              [ -e "$f" ] || continue
+              id=$(basename "$f" .rtg.zpatch)
+              echo " $reused " | grep -q " $id " || continue
+              jq -e --arg id "$id" '.packs[] | select(.id == $id) | .routing.patch | select(. != null)' \
+                prev/catalog.json > "out/$id.rtg-patch.json" && mv "$f" out/ || rm -f "out/$id.rtg-patch.json"
+            done
             # Les cartes reprises gardent leur date de génération d'origine : catalogues des
             # versions précédentes, la plus récente d'abord (un fond de carte inchangé garde
             # la date de sa première publication).
@@ -239,8 +246,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Mise à jour légère : l'appli applique un correctif à la carte de base déjà
-          # installée au lieu de la retélécharger entière (seul ce qui a changé).
+          # Mise à jour légère : l'appli applique un correctif à la carte de base et aux
+          # itinéraires déjà installés au lieu de les retélécharger entiers.
           mkdir -p prevp
           if gh release download --pattern catalog.json --dir prevp 2>/dev/null; then
             for f in out/*.pmtiles; do
@@ -250,6 +257,15 @@ jobs:
               cmp -s "prevp/$id.pmtiles" "$f" || \
                 bin/rusttrip-tool patch-make "prevp/$id.pmtiles" "$f" prevp/catalog.json "$id" out || true
               rm -f "prevp/$id.pmtiles"
+            done
+            # Itinéraires (format 11 et plus : colonnes d'écarts, faites pour ça).
+            for f in out/*.rtg; do
+              id=$(basename "$f" .rtg)
+              case "$id" in *-foot|*-bike) continue ;; esac
+              gh release download --pattern "$id.rtg" --dir prevp --clobber 2>/dev/null || continue
+              cmp -s "prevp/$id.rtg" "$f" || \
+                bin/rusttrip-tool rtg-patch-make "prevp/$id.rtg" "$f" prevp/catalog.json "$id" out || true
+              rm -f "prevp/$id.rtg"
             done
           fi
           ls -la out/*.zpatch 2>/dev/null || echo "Aucun correctif."
