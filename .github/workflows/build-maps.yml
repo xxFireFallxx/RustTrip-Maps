@@ -1,13 +1,16 @@
 name: Générer les cartes
 
-# Lancement : à chaque modification de regions.txt (ou du pipeline),
-# manuellement depuis l'onglet Actions (« Run workflow »),
-# et automatiquement le 1er de chaque mois pour rafraîchir les données OSM.
-# Sur un envoi, seules les cartes nouvelles ou modifiées sont générées (les autres
-# sont reprises de la version précédente) ; toutes si le format des graphes ou de la
-# recherche change (bin/VERSION) ou si le message de commit contient « [toutes] ».
-# Cartes reprises sans détails des lieux (ou format des détails changé) : seuls les
-# détails sont produits, en quelques minutes.
+# Règle : les cartes ne sont pas régénérées sans accord (minutes GitHub Actions comptées).
+# Se lancent seuls :
+# - la mise à jour des données OSM, une fois par mois (le 1er) : toutes les cartes ;
+# - l'ajout d'un pays ou d'une région dans regions.txt : seulement les cartes absentes de
+#   la version publiée, les autres sont reprises telles quelles.
+# Tout autre envoi (outil, scripts, format des données, ligne modifiée) attend la mise à
+# jour du mois : l'appli lit aussi les formats précédents.
+# Sur accord : « Run workflow » dans l'onglet Actions (cartes choisies ou toutes), ou dans
+# le message de commit « [toutes] » (toutes les cartes), « [relief] » en plus (relief,
+# courbes et couverture du sol recalculés), « [détails] » (seulement les détails des lieux
+# absents ou d'un ancien format, quelques minutes).
 # Durée : une tâche GitHub est limitée à 6 h. Passé GENERATION_BUDGET_MIN minutes, on ne
 # commence plus de nouvelle carte : la version est publiée avec les cartes déjà faites
 # (les autres reprises de la version précédente), puis une nouvelle génération est lancée
@@ -52,28 +55,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Télécharger Planetiler
-        run: |
-          curl -fsSL -o planetiler.jar \
-            "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
-
-      - name: Installer osmium (découpe des régions)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
-
-      - name: Libérer de la place sur le disque
-        run: |
-          # Grands pays (Argentine : ~9 Go d'altitudes, cartes de plusieurs Go) : on retire
-          # les outils préinstallés inutiles ici (.NET, Android, Haskell, CodeQL…).
-          df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
-            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
-          df -h /
-
       - name: Choisir les cartes à générer
         env:
           INPUT_ONLY: ${{ github.event.inputs.only }}
@@ -91,46 +72,74 @@ jobs:
             fi
             if [[ "$MESSAGE" == *"[toutes]"* ]]; then
               echo "Demandé dans le commit : toutes les cartes."
-            elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              echo "Envoi précédent inconnu : toutes les cartes."
-            elif [ "$(git show "$BEFORE:bin/VERSION" 2>/dev/null | grep -o 'graphe : [0-9]*\|recherche : [0-9]*')" != \
-                   "$(grep -o 'graphe : [0-9]*\|recherche : [0-9]*' bin/VERSION)" ]; then
-              echo "Format des données changé : toutes les cartes."
             else
-              # Lignes de regions.txt ajoutées ou modifiées par l'envoi…
-              changed=$(git diff -U0 "$BEFORE" HEAD -- regions.txt | grep '^+[^+]' | sed 's/^+//' \
-                | grep -v '^\s*#' | grep -v '^\s*$' | cut -d'|' -f1 | xargs || true)
-              # … et cartes absentes de la dernière version publiée.
+              # Cartes absentes de la dernière version publiée : pays ou région ajouté.
+              ids() { grep -v '^\s*#' | grep -v '^\s*$' | cut -d'|' -f1 | xargs; }
               mkdir -p prevc
-              gh release download --pattern catalog.json --dir prevc 2>/dev/null || true
-              missing=""
-              for id in $(grep -v '^\s*#' regions.txt | grep -v '^\s*$' | cut -d'|' -f1 | xargs); do
-                grep -q "\"$id\.pmtiles\"" prevc/catalog.json 2>/dev/null || missing="$missing $id"
+              if gh release download --pattern catalog.json --dir prevc 2>/dev/null; then
+                known=$(jq -r '.packs[].id' prevc/catalog.json | xargs)
+              else
+                # Catalogue illisible (panne passagère) : surtout ne pas tout régénérer.
+                echo "::warning::Catalogue publié illisible : seules les lignes ajoutées par cet envoi comptent"
+                known=$(git show "$BEFORE:regions.txt" 2>/dev/null | ids || true)
+                [ -n "$known" ] || known=$(ids < regions.txt)
+              fi
+              for id in $(ids < regions.txt); do
+                echo " $known " | grep -q " $id " || only="$only $id"
               done
-              only=$(echo $changed $missing | tr ' ' '\n' | sort -u | xargs)
-              # Détails des lieux absents de la version publiée, ou d'un ancien format.
-              fmt=$(grep -o 'détails : [0-9]*' bin/VERSION | grep -o '[0-9]*' || echo 0)
-              details=""
-              for id in $(grep -v '^\s*#' regions.txt | grep -v '^\s*$' | cut -d'|' -f1 | xargs); do
-                echo " $only " | grep -q " $id " && continue
-                jq -e --arg f "$id.rtd" --argjson v "$fmt" \
-                  '[.packs[] | select(.details.file == $f and .details.format == $v)] | length > 0' \
-                  prevc/catalog.json >/dev/null 2>&1 || details="$details $id"
-              done
-              details=$(echo $details)
-              echo "DETAILS=$details" >> "$GITHUB_ENV"
-              [ -n "$details" ] && echo "Détails des lieux seuls : $details"
-              # Rien à générer en entier mais des détails à produire : aucune carte complète
-              # (« - » ne correspond à aucun identifiant ; vide voudrait dire toutes).
-              if [ -z "$only" ] && [ -n "$details" ]; then only="-"; fi
+              only=$(echo $only)
+              if [[ "$MESSAGE" == *"[détails]"* ]]; then
+                # Détails des lieux absents de la version publiée, ou d'un ancien format.
+                fmt=$(grep -o 'détails : [0-9]*' bin/VERSION | grep -o '[0-9]*' || echo 0)
+                details=""
+                for id in $(ids < regions.txt); do
+                  echo " $only " | grep -q " $id " && continue
+                  jq -e --arg f "$id.rtd" --argjson v "$fmt" \
+                    '[.packs[] | select(.details.file == $f and .details.format == $v)] | length > 0' \
+                    prevc/catalog.json >/dev/null 2>&1 || details="$details $id"
+                done
+                details=$(echo $details)
+                echo "DETAILS=$details" >> "$GITHUB_ENV"
+                [ -n "$details" ] && echo "Détails des lieux seuls : $details"
+                # Rien à générer en entier mais des détails à produire : aucune carte complète
+                # (« - » ne correspond à aucun identifiant ; vide voudrait dire toutes).
+                if [ -z "$only" ] && [ -n "$details" ]; then only="-"; fi
+              fi
               if [ -z "$only" ]; then
-                echo "Aucune carte nouvelle ou modifiée : rien à générer (l'outil servira à la prochaine génération)."
+                echo "Aucun pays ajouté : rien à générer (le changement servira à la mise à jour du mois)."
                 echo "SKIP=1" >> "$GITHUB_ENV"
               fi
             fi
           fi
           echo "ONLY=$only" >> "$GITHUB_ENV"
-          echo "Cartes à générer : ${only:-toutes}"
+          if ! grep -q '^SKIP=1' "$GITHUB_ENV"; then echo "Cartes à générer : ${only:-toutes}"; fi
+
+      # Rien à générer : l'installation des outils est sautée aussi (moins d'une minute en tout).
+      - uses: actions/setup-java@v5
+        if: env.SKIP != '1'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Télécharger Planetiler
+        if: env.SKIP != '1'
+        run: |
+          curl -fsSL -o planetiler.jar \
+            "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
+
+      - name: Installer osmium (découpe des régions)
+        if: env.SKIP != '1'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+
+      - name: Libérer de la place sur le disque
+        if: env.SKIP != '1'
+        run: |
+          # Grands pays (Argentine : ~9 Go d'altitudes, cartes de plusieurs Go) : on retire
+          # les outils préinstallés inutiles ici (.NET, Android, Haskell, CodeQL…).
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
+          df -h /
 
       - name: Générer les packs PMTiles
         if: env.SKIP != '1'

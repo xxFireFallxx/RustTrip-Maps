@@ -5,10 +5,12 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
 - `regions.txt` : liste des cartes proposées (une ligne par région).
 - `.github/workflows/build-maps.yml` : génère les cartes avec Planetiler à partir
   des extraits OpenStreetMap et les publie dans une *release* avec `catalog.json`.
-  Se lance automatiquement à chaque modification de `regions.txt`, ou manuellement :
-  onglet **Actions → Générer les cartes → Run workflow**.
-  Rafraîchissement automatique le 1er de chaque mois. Une génération trop longue
-  (plus de 200 min) publie ce qui est prêt puis se relance d'elle-même pour le reste.
+  Se lance seul dans deux cas seulement : la mise à jour OSM du 1er de chaque mois (toutes
+  les cartes) et l'ajout d'un pays ou d'une région dans `regions.txt` (cette carte-là).
+  **Tout le reste demande un accord** (les minutes GitHub Actions sont comptées) : onglet
+  **Actions → Générer les cartes → Run workflow**, ou « [toutes] » dans le message de commit.
+  Une génération trop longue (plus de 200 min) publie ce qui est prêt puis se relance
+  d'elle-même pour le reste.
 - Extraits OSM : openstreetmap.fr (Geofabrik refuse les machines de GitHub) ; les grands pays
   sont découpés en régions dans l'extrait du pays avec les contours `.poly`.
 - `bin/rusttrip-tool` : outil du dépôt RustTrip qui prépare les données
@@ -16,8 +18,8 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
   mêmes extraits OSM (voir `bin/VERSION`).
 - Relief, courbes de niveau et couverture du sol ne dépendent pas d'OSM : repris de la
   version précédente tant que l'emprise de la carte (`.cells`) et leur version de calcul
-  (`rasters` dans `bin/VERSION`) ne changent pas. « [relief] » dans le message de commit
-  les fait recalculer.
+  (`rasters` dans `bin/VERSION`) ne changent pas. « [toutes] [relief] » dans le message de
+  commit les fait recalculer.
 - Mises à jour légères : correctifs (`.zpatch`) de la carte de base, des itinéraires et de
   l'index de recherche depuis la version précédente, appliqués par l'appli.
 - `catalog.json` contient le contour simplifié de chaque région (`outline`, d'après les
