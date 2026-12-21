@@ -18,6 +18,8 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
   version précédente tant que l'emprise de la carte (`.cells`) et leur version de calcul
   (`rasters` dans `bin/VERSION`) ne changent pas. « [relief] » dans le message de commit
   les fait recalculer.
+- Mises à jour légères : correctifs (`.zpatch`) de la carte de base, des itinéraires et de
+  l'index de recherche depuis la version précédente, appliqués par l'appli.
 
 L'appli lit la dernière release avec un jeton GitHub en lecture seule
 (*Contents: Read-only*, limité à ce dépôt).
