@@ -20,6 +20,8 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
   les fait recalculer.
 - Mises à jour légères : correctifs (`.zpatch`) de la carte de base, des itinéraires et de
   l'index de recherche depuis la version précédente, appliqués par l'appli.
+- `catalog.json` contient le contour simplifié de chaque région (`outline`, d'après les
+  `.poly`), avec lequel l'appli choisit la carte d'un lieu.
 
 L'appli lit la dernière release avec un jeton GitHub en lecture seule
 (*Contents: Read-only*, limité à ce dépôt).

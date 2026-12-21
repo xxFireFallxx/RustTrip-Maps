@@ -291,6 +291,10 @@ jobs:
         run: |
           DATE=$(date -u +%Y-%m-%d)
           echo "DATE=$DATE" >> "$GITHUB_ENV"
+          # Contours simplifiés des régions, pour que l'appli propose la bonne carte (sans eux,
+          # elle garde ceux qu'elle embarque).
+          bin/rusttrip-tool outlines regions.txt data/contours-regions out/regions.json \
+            || echo "::warning::Contours des régions non produits"
           bin/rusttrip-tool catalog regions.txt out "$DATE" > out/catalog.json
           cat out/catalog.json
 
