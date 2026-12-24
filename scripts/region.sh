@@ -56,10 +56,10 @@ rm -rf "data/dem-$id"
 bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
 # Détails des lieux (horaires, téléphone, site web…), élément optionnel dans l'appli.
 bin/rusttrip-tool details-build "data/$id.osm.pbf" "out/$id.rtd"
-# Lignes de transport en commun (trains, métros, trams, ferries, bus) : quelques secondes ;
-# un échec n'empêche pas la carte.
-bin/rusttrip-tool transit "data/$id.osm.pbf" "out/$id-transit.pmtiles" \
-  || { echo "::warning::$id : lignes de transport non produites"; rm -f "out/$id-transit.pmtiles"; }
+# Transports en commun (trains, métros, trams, ferries, bus) : lignes à dessiner et réseau
+# pour les itinéraires, en quelques secondes ; un échec n'empêche pas la carte.
+bin/rusttrip-tool transit "data/$id.osm.pbf" "out/$id-transit.pmtiles" "out/$id.rtt" \
+  || { echo "::warning::$id : transports en commun non produits"; rm -f "out/$id-transit.pmtiles" "out/$id.rtt"; }
 # Horodatage de génération : permet à l'appli de détecter les mises à jour.
 date -u +"%Y-%m-%d %H:%M" > "out/$id.date"
 rm -f "data/$id.osm.pbf"

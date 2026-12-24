@@ -185,12 +185,12 @@ jobs:
           if gh release view --json tagName >/dev/null 2>&1; then
             mkdir -p prev
             gh release download --pattern '*.pmtiles' --pattern '*.rtg' --pattern '*.rts' --pattern '*.rtd' \
-              --pattern '*.cells' --pattern '*.zpatch' --pattern catalog.json --dir prev || true
+              --pattern '*.rtt' --pattern '*.cells' --pattern '*.zpatch' --pattern catalog.json --dir prev || true
             reused=""
             # Cartes générées ici : leurs itinéraires sont dans un seul fichier (anciens
             # fichiers à pied et vélo séparés à ne pas reprendre).
             generated=" $(ls out/*.rtg 2>/dev/null | xargs -r -n1 basename | sed 's/\.rtg$//' | xargs) "
-            for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd prev/*.cells; do
+            for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd prev/*.rtt prev/*.cells; do
               [ -e "$f" ] || continue
               id=$(basename "$f"); id=${id%%.*}
               # Détails à refaire (absents ou ancien format) : pas de reprise.
@@ -317,8 +317,9 @@ jobs:
           TAG="cartes-${DATE}-${GITHUB_RUN_NUMBER}"
           PATCHES=$(ls out/*.zpatch 2>/dev/null || true)
           DETAILS_FILES=$(ls out/*.rtd 2>/dev/null || true)
+          TRANSIT=$(ls out/*.rtt 2>/dev/null || true)
           CELLS=$(ls out/*.cells 2>/dev/null || true)
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $DETAILS_FILES $PATCHES $CELLS out/catalog.json \
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts $DETAILS_FILES $TRANSIT $PATCHES $CELLS out/catalog.json \
             --title "Cartes du ${DATE}" \
             --notes "Données © contributeurs OpenStreetMap (ODbL). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest

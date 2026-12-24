@@ -21,7 +21,8 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
   (`rasters` dans `bin/VERSION`) ne changent pas. « [toutes] [relief] » dans le message de
   commit les fait recalculer.
 - Lignes de transport en commun (`<id>-transit.pmtiles`) : trains, métros, trams, ferries et bus
-  d'OSM, avec leur numéro et leur couleur ; pas de fichier si la région n'en a pas.
+  d'OSM, avec leur numéro et leur couleur, et leur réseau (`<id>.rtt` : arrêts et parcours)
+  pour les itinéraires en transports ; pas de fichier si la région n'en a pas.
 - Mises à jour légères : correctifs (`.zpatch`) de la carte de base, des itinéraires et de
   l'index de recherche depuis la version précédente, appliqués par l'appli.
 - `catalog.json` contient le contour simplifié de chaque région (`outline`, d'après les
