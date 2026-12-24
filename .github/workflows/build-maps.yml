@@ -269,7 +269,9 @@ jobs:
           if gh release download --pattern catalog.json --dir prevp 2>/dev/null; then
             for f in out/*.pmtiles; do
               id=$(basename "$f" .pmtiles)
-              case "$id" in *-relief|*-contours) continue ;; esac
+              # Fichiers annexes : pas de correctif (relief inchangé d'un mois à l'autre,
+              # transports : quelques Mo).
+              case "$id" in *-relief|*-contours|*-landcover|*-transit) continue ;; esac
               gh release download --pattern "$id.pmtiles" --dir prevp --clobber 2>/dev/null || continue
               cmp -s "prevp/$id.pmtiles" "$f" || \
                 bin/rusttrip-tool patch-make "prevp/$id.pmtiles" "$f" prevp/catalog.json "$id" out || true

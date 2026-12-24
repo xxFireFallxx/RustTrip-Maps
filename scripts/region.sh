@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Génère une carte complète (fond, relief, couverture du sol, itinéraires, recherche, détails) dans out/.
+# Génère une carte complète (fond, relief, couverture du sol, itinéraires, recherche, détails,
+# transports en commun) dans out/.
 # Usage : scripts/region.sh <id> "<url> [contours .poly…] [bbox=…]"
 # S'arrête à la première erreur : la génération continue alors avec les autres
 # cartes et reprend la version précédente de celle-ci.
@@ -55,6 +56,10 @@ rm -rf "data/dem-$id"
 bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
 # Détails des lieux (horaires, téléphone, site web…), élément optionnel dans l'appli.
 bin/rusttrip-tool details-build "data/$id.osm.pbf" "out/$id.rtd"
+# Lignes de transport en commun (trains, métros, trams, ferries, bus) : quelques secondes ;
+# un échec n'empêche pas la carte.
+bin/rusttrip-tool transit "data/$id.osm.pbf" "out/$id-transit.pmtiles" \
+  || { echo "::warning::$id : lignes de transport non produites"; rm -f "out/$id-transit.pmtiles"; }
 # Horodatage de génération : permet à l'appli de détecter les mises à jour.
 date -u +"%Y-%m-%d %H:%M" > "out/$id.date"
 rm -f "data/$id.osm.pbf"
