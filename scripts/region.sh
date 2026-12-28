@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Génère une carte complète (fond, relief, couverture du sol, itinéraires, recherche, détails,
 # transports en commun) dans out/.
-# Usage : scripts/region.sh <id> "<url> [contours .poly…] [bbox=…]"
+# Usage : scripts/region.sh <id> "<sources>"   (écriture des sources : README)
 # S'arrête à la première erreur : la génération continue alors avec les autres
 # cartes et reprend la version précédente de celle-ci.
 set -euo pipefail
@@ -28,11 +28,10 @@ bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
 # de la version précédente si elle couvre déjà toute l'emprise (même version de leur calcul).
 { grep -o 'rasters : [0-9]*' bin/VERSION || echo 'rasters : 0'; cat "data/$id.cells"; } > "out/$id.cells"
 reused=""
-if [ -z "${RASTERS_REFRESH:-}" ] && gh release download --pattern "$id.cells" --dir "data/prev-$id" 2>/dev/null \
+if [ -z "${RASTERS_REFRESH:-}" ] && scripts/precedente.sh "data/prev-$id" "$id.cells" \
   && [ "$(head -1 "data/prev-$id/$id.cells")" = "$(head -1 "out/$id.cells")" ] \
   && [ -z "$(comm -13 <(tail -n +2 "data/prev-$id/$id.cells" | sort) <(tail -n +2 "out/$id.cells" | sort))" ]; then
-  gh release download --pattern "$id-relief.pmtiles" --pattern "$id-contours.pmtiles" \
-    --pattern "$id-landcover.pmtiles" --dir "data/prev-$id" 2>/dev/null || true
+  scripts/precedente.sh "data/prev-$id" "$id-relief.pmtiles" "$id-contours.pmtiles" "$id-landcover.pmtiles" || true
   for f in relief contours landcover; do
     if [ -f "data/prev-$id/$id-$f.pmtiles" ]; then
       mv "data/prev-$id/$id-$f.pmtiles" out/

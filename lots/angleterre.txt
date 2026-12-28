@@ -1,0 +1,13 @@
+# Angleterre et pays de Galles
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+uk_london | Londres | Royaume-Uni | fr:europe/united_kingdom/england/greater_london
+uk_south_east | Sud-Est de l'Angleterre (Brighton, Oxford, Douvres, île de Wight) | Royaume-Uni | fr:europe/united_kingdom/england/south_east
+uk_south_west | Sud-Ouest de l'Angleterre (Bristol, Bath, Cornouailles, Dartmoor) | Royaume-Uni | fr:europe/united_kingdom/england/south_west
+uk_east | Est de l'Angleterre (Cambridge, Norwich, Norfolk) | Royaume-Uni | fr:europe/united_kingdom/england/east
+uk_midlands | Midlands (Birmingham, Nottingham, Peak District, Cotswolds nord) | Royaume-Uni | fr:europe/united_kingdom/england/east_midlands fr:europe/united_kingdom/england/west_midlands
+uk_north | Nord de l'Angleterre (Manchester, Liverpool, York, Lake District) | Royaume-Uni | fr:europe/united_kingdom/england/north_west fr:europe/united_kingdom/england/north_east fr:europe/united_kingdom/england/yorkshire_and_the_humber
+uk_wales | Pays de Galles (Cardiff, Snowdonia, Pembrokeshire) | Royaume-Uni | mv:GB-WLS
+jersey | Jersey | Îles de la Manche et de Man | fr:europe/jersey
+guernsey | Guernesey (Aurigny, Sercq) | Îles de la Manche et de Man | fr:europe/guernesey
+isle_of_man | Île de Man | Îles de la Manche et de Man | mv:IM

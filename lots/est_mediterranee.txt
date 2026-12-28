@@ -1,0 +1,11 @@
+# Grèce, Chypre, Turquie, Ukraine
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+greece | Grèce (Athènes, Thessalonique, Crète, Cyclades) | Grèce et Chypre | mv:GR
+cyprus | Chypre (Nicosie, Paphos, Troodos) | Grèce et Chypre | mv:CY
+turkey_west | Ouest (Istanbul, Izmir, Éphèse, Pamukkale) | Turquie | fr:europe/turkey/marmara fr:europe/turkey/aegean
+turkey_centre | Centre et mer Noire (Ankara, Cappadoce, Trabzon) | Turquie | fr:europe/turkey/central_anatolia fr:europe/turkey/black_sea
+turkey_south_east | Sud et Est (Antalya, Gaziantep, Van, mont Ararat) | Turquie | fr:europe/turkey/mediterranean fr:europe/turkey/southeastern_anatolia fr:europe/turkey/eastern_anatolia
+ukraine_west | Ouest (Lviv, Carpates, Tchernivtsi) | Ukraine | fr:europe/ukraine/lviv_oblast fr:europe/ukraine/volyn_oblast fr:europe/ukraine/rivne_oblast fr:europe/ukraine/ternopil_oblast fr:europe/ukraine/khmelnytskyi_oblast fr:europe/ukraine/ivano-frankivsk_oblast fr:europe/ukraine/zakarpattia_oblast fr:europe/ukraine/chernivtsi_oblast
+ukraine_centre | Centre (Kyiv, Vinnytsia, Tcherkassy, Poltava) | Ukraine | fr:europe/ukraine/kiev fr:europe/ukraine/kiev_oblast fr:europe/ukraine/zhytomyr_oblast fr:europe/ukraine/vinnytsia_oblast fr:europe/ukraine/cherkasy_oblast fr:europe/ukraine/kirovohrad_oblast fr:europe/ukraine/poltava_oblast fr:europe/ukraine/chernihiv_oblast fr:europe/ukraine/sumy_oblast
+ukraine_south_east | Sud et Est (Odessa, Kharkiv, Dnipro, Crimée) | Ukraine | fr:europe/ukraine/odessa_oblast fr:europe/ukraine/mykolaiv_oblast fr:europe/ukraine/kherson_oblast fr:europe/ukraine/crimea fr:europe/ukraine/sevastopol fr:europe/ukraine/zaporizhia_oblast fr:europe/ukraine/dnipropetrovsk_oblast fr:europe/ukraine/donetsk_oblast fr:europe/ukraine/luhansk_oblast fr:europe/ukraine/kharkiv_oblast

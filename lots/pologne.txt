@@ -1,0 +1,8 @@
+# Pologne
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+poland_north | Nord (Gdańsk, Szczecin, Toruń, Mazurie) | Pologne | fr:europe/poland/pomorskie fr:europe/poland/zachodniopomorskie fr:europe/poland/warminsko_mazurskie fr:europe/poland/kujawsko_pomorskie
+poland_west | Ouest (Wrocław, Poznań, Karkonosze) | Pologne | fr:europe/poland/wielkopolskie fr:europe/poland/lubuskie fr:europe/poland/dolnoslaskie fr:europe/poland/opolskie
+poland_centre | Centre (Varsovie, Łódź) | Pologne | fr:europe/poland/mazowieckie fr:europe/poland/lodzkie
+poland_south | Sud (Cracovie, Zakopane, Katowice, Tatras) | Pologne | fr:europe/poland/malopolskie fr:europe/poland/slaskie fr:europe/poland/swietokrzyskie
+poland_east | Est (Lublin, Białystok, Rzeszów, Bieszczady) | Pologne | fr:europe/poland/lubelskie fr:europe/poland/podkarpackie fr:europe/poland/podlaskie

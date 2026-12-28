@@ -1,0 +1,10 @@
+# Allemagne de l'Est et Tchéquie
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+germany_berlin | Berlin | Allemagne | mv:DE-BE
+germany_brandenburg | Brandebourg (Potsdam, Spreewald) | Allemagne | mv:DE-BB
+germany_sachsen_anhalt | Saxe-Anhalt (Magdebourg, Halle, Quedlinbourg) | Allemagne | mv:DE-ST
+germany_sachsen | Saxe (Dresde, Leipzig, Suisse saxonne) | Allemagne | mv:DE-SN
+germany_thuringen | Thuringe (Erfurt, Weimar, forêt de Thuringe) | Allemagne | mv:DE-TH
+czechia_bohemia | Bohême (Prague, Plzeň, Český Krumlov, Karlovy Vary) | Tchéquie | fr:europe/czech_republic/praha fr:europe/czech_republic/stredocesky fr:europe/czech_republic/jihocesky fr:europe/czech_republic/plzensky fr:europe/czech_republic/karlovarsky fr:europe/czech_republic/ustecky fr:europe/czech_republic/liberecky fr:europe/czech_republic/kralovehradecky fr:europe/czech_republic/pardubicky
+czechia_moravia | Moravie (Brno, Olomouc, Ostrava, Vysočina) | Tchéquie | fr:europe/czech_republic/vysocina fr:europe/czech_republic/jihomoravsky fr:europe/czech_republic/zlinsky fr:europe/czech_republic/olomoucky fr:europe/czech_republic/moravskoslezsky

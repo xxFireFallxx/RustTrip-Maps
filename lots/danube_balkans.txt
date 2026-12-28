@@ -1,0 +1,14 @@
+# Du Danube aux Balkans
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+slovakia | Slovaquie (Bratislava, Košice, Hautes Tatras) | Europe centrale | fr:europe/slovakia
+hungary | Hongrie (Budapest, lac Balaton, Eger) | Europe centrale | mv:HU
+romania | Roumanie (Bucarest, Transylvanie, Carpates) | Roumanie et Moldavie | mv:RO
+moldova | Moldavie (Chișinău) | Roumanie et Moldavie | mv:MD
+bulgaria | Bulgarie (Sofia, Plovdiv, Rila, mer Noire) | Balkans | mv:BG
+serbia | Serbie (Belgrade, Novi Sad, Tara) | Balkans | mv:RS
+kosovo | Kosovo (Pristina, Prizren) | Balkans | mv:XK
+bosnia | Bosnie-Herzégovine (Sarajevo, Mostar) | Balkans | mv:BA
+montenegro | Monténégro (Kotor, Podgorica, Durmitor) | Balkans | mv:ME
+albania | Albanie (Tirana, Berat, Alpes albanaises) | Balkans | mv:AL
+north_macedonia | Macédoine du Nord (Skopje, Ohrid) | Balkans | mv:MK

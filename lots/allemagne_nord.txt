@@ -1,0 +1,10 @@
+# Allemagne du Nord et de l'Ouest
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+germany_hamburg | Hambourg | Allemagne | mv:DE-HH
+germany_schleswig_holstein | Schleswig-Holstein (Kiel, Lübeck, Sylt) | Allemagne | mv:DE-SH
+germany_bremen | Brême et Bremerhaven | Allemagne | mv:DE-HB
+germany_niedersachsen | Basse-Saxe (Hanovre, Göttingen, Harz, îles de la mer du Nord) | Allemagne | mv:DE-NI
+germany_mecklenburg | Mecklembourg-Poméranie (Rostock, Rügen, lacs du Mecklembourg) | Allemagne | mv:DE-MV
+germany_rheinland | Rhénanie (Cologne, Düsseldorf, Bonn, Aix-la-Chapelle) | Allemagne | fr:europe/germany/nordrhein_westfalen/koln fr:europe/germany/nordrhein_westfalen/dusseldorf
+germany_westfalen | Westphalie (Dortmund, Münster, Bielefeld, Sauerland) | Allemagne | fr:europe/germany/nordrhein_westfalen/arnsberg fr:europe/germany/nordrhein_westfalen/detmold fr:europe/germany/nordrhein_westfalen/munster

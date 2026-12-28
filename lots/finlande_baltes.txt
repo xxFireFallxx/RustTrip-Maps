@@ -1,0 +1,9 @@
+# Finlande, pays baltes, Biélorussie
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+finland_south | Sud (Helsinki, Turku, Tampere, îles Åland) | Finlande | fr:europe/finland/uusimaa fr:europe/finland/southwest_finland fr:europe/finland/aland fr:europe/finland/kanta_hame fr:europe/finland/paijat_hame fr:europe/finland/kymenlaakso fr:europe/finland/south_karelia fr:europe/finland/pirkanmaa fr:europe/finland/satakunta
+finland_north | Centre et Nord (Rovaniemi, Oulu, Kuopio, Laponie) | Finlande | fr:europe/finland/lapland fr:europe/finland/north_ostrobothnia fr:europe/finland/kainuu fr:europe/finland/north_karelia fr:europe/finland/north_savo fr:europe/finland/south_savo fr:europe/finland/central_finland fr:europe/finland/central_ostrobothnia fr:europe/finland/ostrobothnia fr:europe/finland/south_ostrobothnia
+estonia | Estonie (Tallinn, Tartu, Saaremaa) | Pays baltes | mv:EE
+latvia | Lettonie (Riga, Jūrmala, Sigulda) | Pays baltes | mv:LV
+lithuania | Lituanie (Vilnius, Kaunas, isthme de Courlande) | Pays baltes | mv:LT
+belarus | Biélorussie (Minsk, Brest, Grodno) | Biélorussie | mv:BY

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Détails des lieux seuls (horaires, contacts…) pour une carte reprise de la version
 # précédente : quelques minutes au lieu de toute la génération.
-# Usage : scripts/details.sh <id> "<url> [contours .poly…] [bbox=…]"
+# Usage : scripts/details.sh <id> "<sources>"
 set -euo pipefail
 id=$1
 url=$2

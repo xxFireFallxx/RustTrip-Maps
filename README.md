@@ -1,19 +1,46 @@
 # RustTrip-maps
 
-Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
+Packs de cartes hors ligne pour l'appli RustTrip.
 
-- `regions.txt` : liste des cartes proposées (une ligne par région).
+- `regions.txt` : cartes toujours générées (lot « base »), une ligne par carte.
+- `lots/*.txt` : le reste de l'Europe, 117 cartes en 14 lots de 1,4 à 2,7 Go d'extraits. Un lot = une
+  tâche GitHub en parallèle = une version publiée (`cartes-<lot>-<date>-<n>`) : une machine n'a ni la
+  place ni le temps de tout faire, et une version ne dépasse pas 1 000 fichiers.
+  **Ignorés tant que le dépôt est privé** (minutes comptées) ; une de leurs cartes, ou un lot
+  entier, peut quand même être demandé par son nom dans « Run workflow ». Pour avoir un pays
+  chaque mois dans un dépôt privé : déplacer sa ligne dans `regions.txt`. Pour tout avoir en payant
+  les minutes (environ 2 $ par mois, 12 $ la première fois) : variable de dépôt `TOUS_LES_LOTS` = `oui`.
 - `.github/workflows/build-maps.yml` : génère les cartes avec Planetiler à partir
-  des extraits OpenStreetMap et les publie dans une *release* avec `catalog.json`.
+  des extraits OpenStreetMap et les publie dans des *releases* avec `catalog.json`.
   Se lance seul dans deux cas seulement : la mise à jour OSM du 1er de chaque mois (toutes
-  les cartes) et l'ajout d'un pays ou d'une région dans `regions.txt` (cette carte-là).
-  **Tout le reste demande un accord** (les minutes GitHub Actions sont comptées) : onglet
-  **Actions → Générer les cartes → Run workflow**, ou « [toutes] » dans le message de commit.
-  Une génération trop longue (plus de 200 min) publie ce qui est prêt puis se relance
-  d'elle-même pour le reste.
-- Extraits OSM : openstreetmap.fr (Geofabrik refuse les machines de GitHub) ; les grands pays
-  sont découpés en régions dans l'extrait du pays avec les contours `.poly` (France : openstreetmap.fr
-  fournit déjà un extrait par ancienne région).
+  les cartes) et l'ajout d'un pays ou d'une région dans une liste (cette carte-là).
+  **Tout le reste demande un accord** : onglet **Actions → Générer les cartes → Run workflow**, ou
+  « [toutes] » dans le message de commit. Une génération trop longue (plus de 200 min) publie ce qui
+  est prêt puis se relance d'elle-même pour le reste.
+- Branche `catalogue` : `catalogue.json`, liste des cartes de tous les lots avec l'adresse de leurs
+  fichiers, refaite à chaque publication (`scripts/catalogue.sh`) et lue par l'appli depuis la 0.60.
+  Les applis d'avant lisent la « dernière » version, celle du lot de base.
+- Rendre le dépôt public ne lance rien : l'Europe se fait à la mise à jour suivante (le 1er), ou
+  aussitôt avec « Run workflow ».
+
+## Sources d'une carte
+
+Dernière colonne des listes (lue par `rusttrip-tool sources`, tests dans le dépôt RustTrip) :
+
+- `fr:europe/italy/toscana` : extrait d'openstreetmap.fr (adresse complète acceptée aussi) ;
+  plusieurs extraits de provinces voisines sont réunis en une carte ;
+- `mv:SI`, `mv:DE-BY` : extrait de Movisda (code du pays ou de la région), pour ce qu'openstreetmap.fr
+  n'a pas. Coupé net à la frontière, avec un point commun de chaque côté : les itinéraires passent.
+  Ne pas en réunir deux voisins, un chemin coupé y perdrait une moitié ;
+- un extrait suivi de contours (`fr.poly:…`, `mv.poly:…`) ou d'un `bbox=lonmin,latmin,lonmax,latmax` :
+  découpé dans l'extrait.
+
+Geofabrik refuse les machines de GitHub ; la mise à jour du mois vérifie que les deux autres répondent.
+Secours possible : toute l'Europe chaque jour (36 Go) sur
+`ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/`.
+
+## Fichiers et calculs
+
 - `bin/rusttrip-tool` : outil du dépôt RustTrip qui prépare les données
   d'itinéraire (`.rtg`, un seul fichier pour voiture, à pied et vélo) à partir des
   mêmes extraits OSM (voir `bin/VERSION`).
@@ -34,7 +61,15 @@ Packs de cartes hors ligne pour l'appli RustTrip (dépôt privé).
 - `catalog.json` contient le contour simplifié de chaque région (`outline`, d'après les
   `.poly`), avec lequel l'appli choisit la carte d'un lieu.
 
-L'appli lit la dernière release avec un jeton GitHub en lecture seule
-(*Contents: Read-only*, limité à ce dépôt).
+L'appli lit les cartes avec un jeton GitHub en lecture seule (*Contents: Read-only*, limité à ce
+dépôt), ou sans jeton si le dépôt est public.
 
-Données © contributeurs OpenStreetMap, licence ODbL.
+## Données et licences
+
+- Cartes, itinéraires, recherche : © contributeurs OpenStreetMap, licence ODbL 1.0
+  (https://www.openstreetmap.org/copyright). Les fichiers publiés ici sont sous la même licence.
+- Schéma des tuiles : © OpenMapTiles (CC BY 4.0) ; tuiles générées avec Planetiler (Apache 2.0).
+- Relief : Copernicus DEM GLO-30 © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018,
+  fourni dans le cadre du programme Copernicus par l'Union européenne et l'ESA.
+- Couverture du sol : © ESA WorldCover 2021, données Copernicus Sentinel modifiées (CC BY 4.0).
+- Débuts d'articles : Wikipédia, CC BY-SA 4.0.

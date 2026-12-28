@@ -1,5 +1,6 @@
-# Cartes proposées dans l'appli RustTrip.
-# Une ligne par carte : identifiant | nom affiché | groupe | URL de l'extrait OSM (.osm.pbf)
+# Cartes proposées dans l'appli RustTrip : lot « base », généré dans tous les cas. Le reste de
+# l'Europe est dans `lots/`, généré seulement si le dépôt est public.
+# Une ligne par carte : identifiant | nom affiché | groupe | sources (extraits OSM, voir README)
 # Extraits disponibles : https://download.openstreetmap.fr/extracts/ (Geofabrik refuse les
 # connexions depuis les machines de GitHub).
 # Les lignes commençant par # sont ignorées.

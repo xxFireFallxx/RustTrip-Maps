@@ -1,0 +1,9 @@
+# Suisse, Autriche, Slovénie, Croatie
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+switzerland | Suisse (Genève, Zurich, Berne, Zermatt, Interlaken) | Suisse et Liechtenstein | fr:europe/switzerland
+liechtenstein | Liechtenstein | Suisse et Liechtenstein | mv:LI
+austria_west | Ouest (Innsbruck, Salzbourg, Tyrol, Vorarlberg, Carinthie) | Autriche | fr:europe/austria/tirol fr:europe/austria/vorarlberg fr:europe/austria/salzburg fr:europe/austria/karnten
+austria_east | Est (Vienne, Linz, Graz, Hallstatt, Wachau) | Autriche | fr:europe/austria/wien fr:europe/austria/niederosterreich fr:europe/austria/oberosterreich fr:europe/austria/steiermark fr:europe/austria/burgenland
+slovenia | Slovénie (Ljubljana, Bled, Triglav) | Balkans | mv:SI
+croatia | Croatie (Zagreb, Split, Dubrovnik, Plitvice) | Balkans | mv:HR

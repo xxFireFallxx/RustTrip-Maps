@@ -1,0 +1,8 @@
+# Allemagne du Sud et du Centre
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+germany_baden_wurttemberg | Bade-Wurtemberg (Stuttgart, Fribourg, Heidelberg, Forêt-Noire) | Allemagne | mv:DE-BW
+germany_bayern | Bavière (Munich, Nuremberg, Alpes bavaroises, Romantische Straße) | Allemagne | mv:DE-BY
+germany_hessen | Hesse (Francfort, Wiesbaden, Cassel) | Allemagne | mv:DE-HE
+germany_rheinland_pfalz | Rhénanie-Palatinat (Mayence, Trèves, vallée de la Moselle) | Allemagne | mv:DE-RP
+germany_saarland | Sarre (Sarrebruck) | Allemagne | mv:DE-SL

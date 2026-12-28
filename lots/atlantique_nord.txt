@@ -1,0 +1,9 @@
+# Écosse, Irlande, Danemark, Islande
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+uk_scotland | Écosse (Édimbourg, Glasgow, Highlands, Skye) | Royaume-Uni | mv:GB-SCT
+uk_northern_ireland | Irlande du Nord (Belfast, Chaussée des Géants) | Royaume-Uni | fr:europe/united_kingdom/northern_ireland
+ireland | Irlande (Dublin, Cork, Galway, Kerry) | Irlande | fr:europe/ireland
+denmark | Danemark (Copenhague, Aarhus, Jutland) | Danemark et Islande | fr:europe/denmark
+faroe | Îles Féroé | Danemark et Islande | mv:FO
+iceland | Islande (Reykjavik, Akureyri, Route 1) | Danemark et Islande | mv:IS

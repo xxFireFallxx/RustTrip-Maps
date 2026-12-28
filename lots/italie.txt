@@ -1,0 +1,19 @@
+# Italie et Malte
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+italy_piemonte_aosta | Piémont et Vallée d'Aoste (Turin, Langhe, Grand Paradis) | Italie | fr:europe/italy/piemonte fr:europe/italy/valle_aosta
+italy_lombardia | Lombardie (Milan, Bergame, lac de Côme) | Italie | fr:europe/italy/lombardia
+italy_liguria | Ligurie (Gênes, Cinque Terre, San Remo) | Italie | fr:europe/italy/liguria
+italy_trentino_alto_adige | Trentin-Haut-Adige (Trente, Bolzano, Dolomites) | Italie | fr:europe/italy/trentino_alto_adige
+italy_veneto_friuli | Vénétie et Frioul (Venise, Vérone, Trieste, Cortina) | Italie | fr:europe/italy/veneto fr:europe/italy/friuli_venezia_giulia
+italy_emilia_romagna | Émilie-Romagne et Saint-Marin (Bologne, Parme, Rimini) | Italie | fr:europe/italy/emilia_romagna fr:europe/san_marino
+italy_toscana | Toscane (Florence, Sienne, Pise, île d'Elbe) | Italie | fr:europe/italy/toscana
+italy_umbria_marche | Ombrie et Marches (Pérouse, Assise, Ancône) | Italie | fr:europe/italy/umbria fr:europe/italy/marche
+italy_lazio | Latium et Vatican (Rome, Tivoli, Viterbe) | Italie | fr:europe/italy/lazio fr:europe/vatican_city
+italy_abruzzo_molise | Abruzzes et Molise (L'Aquila, Gran Sasso, Campobasso) | Italie | fr:europe/italy/abruzzo fr:europe/italy/molise
+italy_campania_basilicata | Campanie et Basilicate (Naples, côte amalfitaine, Matera) | Italie | fr:europe/italy/campania fr:europe/italy/basilicata
+italy_puglia | Pouilles (Bari, Lecce, Gargano) | Italie | fr:europe/italy/puglia
+italy_calabria | Calabre (Reggio, Tropea, Sila) | Italie | fr:europe/italy/calabria
+italy_sicilia | Sicile (Palerme, Catane, Etna, îles Éoliennes) | Italie | fr:europe/italy/sicilia
+italy_sardegna | Sardaigne (Cagliari, Alghero, Costa Smeralda) | Italie | fr:europe/italy/sardegna
+malta | Malte et Gozo | Malte | mv:MT

@@ -1,0 +1,9 @@
+# Belgique, Pays-Bas, Luxembourg
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+netherlands_west | Ouest (Amsterdam, Rotterdam, La Haye, Utrecht, Zélande) | Pays-Bas | fr:europe/netherlands/noord_holland fr:europe/netherlands/zuid_holland fr:europe/netherlands/utrecht fr:europe/netherlands/zeeland
+netherlands_north | Nord (Groningue, Frise, îles des Wadden, Zwolle) | Pays-Bas | fr:europe/netherlands/groningen fr:europe/netherlands/friesland fr:europe/netherlands/drenthe fr:europe/netherlands/overijssel fr:europe/netherlands/flevoland
+netherlands_south_east | Sud et Est (Eindhoven, Maastricht, Arnhem, Veluwe) | Pays-Bas | fr:europe/netherlands/noord_brabant fr:europe/netherlands/limburg fr:europe/netherlands/gelderland
+belgium_flanders | Flandre et Bruxelles (Bruges, Gand, Anvers) | Belgique et Luxembourg | fr:europe/belgium/flanders fr:europe/belgium/brussels_capital_region
+belgium_wallonia | Wallonie (Liège, Namur, Mons, Ardennes) | Belgique et Luxembourg | fr:europe/belgium/wallonia_french_community fr:europe/belgium/wallonia_german_community
+luxembourg | Luxembourg | Belgique et Luxembourg | fr:europe/luxembourg

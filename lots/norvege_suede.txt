@@ -1,0 +1,10 @@
+# Norvège et Suède
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+norway_south_east | Sud et Est (Oslo, Lillehammer, Telemark, Kristiansand, Jotunheimen) | Norvège | fr:europe/norway/oslo fr:europe/norway/akershus fr:europe/norway/oestfold fr:europe/norway/vestfold fr:europe/norway/buskerud fr:europe/norway/telemark fr:europe/norway/aust-agder fr:europe/norway/vest-agder fr:europe/norway/hedmark fr:europe/norway/oppland
+norway_west | Ouest et fjords (Bergen, Stavanger, Ålesund, Geiranger) | Norvège | fr:europe/norway/rogaland fr:europe/norway/hordaland fr:europe/norway/sogn_og_fjordane fr:europe/norway/moere_og_romsdal
+norway_north | Centre et Nord (Trondheim, Lofoten, Tromsø, cap Nord) | Norvège | fr:europe/norway/troendelag fr:europe/norway/nordland fr:europe/norway/troms fr:europe/norway/finnmark
+norway_svalbard | Svalbard (Longyearbyen) | Norvège | fr:europe/norway/svalbard
+sweden_south | Sud (Göteborg, Malmö, Öland, Gotland) | Suède | fr:europe/sweden/skane fr:europe/sweden/blekinge fr:europe/sweden/halland fr:europe/sweden/kronoberg fr:europe/sweden/kalmar fr:europe/sweden/jonkoping fr:europe/sweden/vastra_gotaland fr:europe/sweden/ostergotland fr:europe/sweden/gotland
+sweden_centre | Centre (Stockholm, Uppsala, Dalécarlie) | Suède | fr:europe/sweden/stockholm fr:europe/sweden/uppsala fr:europe/sweden/sodermanland fr:europe/sweden/vastmanland fr:europe/sweden/orebro fr:europe/sweden/varmland fr:europe/sweden/dalarna fr:europe/sweden/gavleborg
+sweden_north | Nord (Östersund, Umeå, Kiruna, Abisko) | Suède | fr:europe/sweden/vasternorrland fr:europe/sweden/jamtland fr:europe/sweden/vasterbotten fr:europe/sweden/norrbotten

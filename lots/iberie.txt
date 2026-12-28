@@ -1,0 +1,20 @@
+# Espagne, Portugal, Andorre
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+spain_catalunya | Catalogne (Barcelone, Gérone, Costa Brava) | Espagne et Andorre | fr:europe/spain/catalunya
+spain_aragon_navarra_rioja | Aragon, Navarre et La Rioja (Saragosse, Pampelune, Ordesa) | Espagne et Andorre | fr:europe/spain/aragon fr:europe/spain/comunidad_foral_de_navarra fr:europe/spain/la_rioja
+spain_norte | Pays basque, Cantabrie et Asturies (Bilbao, Santander, Picos de Europa) | Espagne et Andorre | fr:europe/spain/euskadi fr:europe/spain/cantabria fr:europe/spain/asturias
+spain_galicia | Galice (Saint-Jacques-de-Compostelle, Vigo, La Corogne) | Espagne et Andorre | fr:europe/spain/galicia
+spain_castilla_y_leon | Castille-et-León (Salamanque, Burgos, Ségovie, León) | Espagne et Andorre | fr:europe/spain/castilla_y_leon
+spain_madrid_mancha_extremadura | Madrid, Castille-La Manche et Estrémadure (Tolède, Cáceres) | Espagne et Andorre | fr:europe/spain/comunidad_de_madrid fr:europe/spain/castilla_la_mancha fr:europe/spain/extremadura
+spain_valencia_murcia | Valence et Murcie (Alicante, Carthagène) | Espagne et Andorre | fr:europe/spain/comunitat_valenciana fr:europe/spain/region_de_murcia
+spain_andalucia | Andalousie (Séville, Grenade, Cordoue, Malaga) | Espagne et Andorre | fr:europe/spain/andalucia
+spain_baleares | Baléares (Majorque, Minorque, Ibiza) | Espagne et Andorre | fr:europe/spain/illes_balears
+spain_canarias | Canaries (Tenerife, Grande Canarie, Lanzarote) | Espagne et Andorre | mv:ES-CN
+spain_ceuta | Ceuta | Espagne et Andorre | mv:ES-CE
+spain_melilla | Melilla | Espagne et Andorre | mv:ES-ML
+andorra | Andorre | Espagne et Andorre | fr:europe/andorra
+gibraltar | Gibraltar | Espagne et Andorre | fr:europe/gibraltar
+portugal | Portugal continental (Lisbonne, Porto, Algarve) | Portugal | fr:europe/portugal bbox=-9.8,36.8,-6.1,42.3
+portugal_azores | Açores (São Miguel, Pico, Faial) | Portugal | fr:europe/portugal/azores
+portugal_madeira | Madère (Funchal, Porto Santo) | Portugal | fr:europe/portugal/madeira
