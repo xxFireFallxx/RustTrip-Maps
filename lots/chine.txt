@@ -1,0 +1,14 @@
+# Chine, Hong Kong et Macao
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+chine_pekin | Pékin et Bohai (Grande Muraille, Tianjin, Qingdao, mont Tai) | Chine | fr:asia/china/beijing fr:asia/china/tianjin fr:asia/china/hebei fr:asia/china/shandong
+chine_shanghai | Shanghai et bas Yangzi (Suzhou, Hangzhou, Nankin, Huangshan) | Chine | fr:asia/china/shanghai fr:asia/china/jiangsu fr:asia/china/zhejiang fr:asia/china/anhui
+chine_canton | Canton, Hong Kong et Macao (Shenzhen, Guilin, Hainan) | Chine | fr:asia/china/guangdong fr:asia/china/hong_kong fr:asia/china/macau fr:asia/china/guangxi fr:asia/china/hainan
+chine_sud_est | Sud-Est (Zhangjiajie, Changsha, Wuhan, Xiamen) | Chine | fr:asia/china/hunan fr:asia/china/hubei fr:asia/china/jiangxi fr:asia/china/fujian
+chine_centre | Centre (Xi'an, Luoyang, Pingyao) | Chine | fr:asia/china/shaanxi fr:asia/china/henan fr:asia/china/shanxi
+chine_sichuan | Sichuan, Chongqing et Guizhou (Chengdu, Jiuzhaigou, Leshan) | Chine | fr:asia/china/sichuan fr:asia/china/chongqing fr:asia/china/guizhou
+chine_yunnan | Yunnan (Kunming, Dali, Lijiang, Shangri-La) | Chine | fr:asia/china/yunnan
+chine_route_de_la_soie | Route de la soie (Lanzhou, Dunhuang, lac Qinghai, Ningxia) | Chine | fr:asia/china/gansu fr:asia/china/qinghai fr:asia/china/ningxia
+chine_xinjiang | Xinjiang (Ürümqi, Turfan, Kachgar) | Chine | fr:asia/china/xinjiang
+chine_tibet | Tibet (Lhassa, Everest, lac Namtso) | Chine | fr:asia/china/tibet
+chine_nord_est | Nord-Est et Mongolie-Intérieure (Harbin, Dalian, Hohhot) | Chine | fr:asia/china/liaoning fr:asia/china/jilin fr:asia/china/heilongjiang fr:asia/china/inner_mongolia

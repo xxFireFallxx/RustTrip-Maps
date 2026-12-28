@@ -3,7 +3,9 @@
 Packs de cartes hors ligne pour l'appli RustTrip.
 
 - `regions.txt` : cartes toujours générées (lot « base »), une ligne par carte.
-- `lots/*.txt` : le reste de l'Europe, 117 cartes en 14 lots de 1,4 à 2,7 Go d'extraits. Un lot = une
+- `lots/*.txt` : le reste de l'Europe (117 cartes, 14 lots), l'outre-mer et le Vanuatu, l'Indonésie, le
+  Japon, la Chine, la Corée du Sud, la Thaïlande et le Vietnam (47 cartes, 5 lots). Au plus 2,8 Go
+  d'extraits par lot, et 20 lots en tout (tâches que GitHub mène de front). Un lot = une
   tâche GitHub en parallèle = une version publiée (`cartes-<lot>-<date>-<n>`) : une machine n'a ni la
   place ni le temps de tout faire, et une version ne dépasse pas 1 000 fichiers.
   **Ignorés tant que le dépôt est privé** (minutes comptées) ; une de leurs cartes, ou un lot
@@ -12,8 +14,8 @@ Packs de cartes hors ligne pour l'appli RustTrip.
   les minutes (environ 2 $ par mois, 12 $ la première fois) : variable de dépôt `TOUS_LES_LOTS` = `oui`.
 - `.github/workflows/build-maps.yml` : génère les cartes avec Planetiler à partir
   des extraits OpenStreetMap et les publie dans des *releases* avec `catalog.json`.
-  Se lance seul dans deux cas seulement : la mise à jour OSM du 1er de chaque mois (toutes
-  les cartes) et l'ajout d'un pays ou d'une région dans une liste (cette carte-là).
+  Se lance seul dans deux cas seulement : la mise à jour OSM du 1er de chaque mois et l'ajout d'un
+  pays ou d'une région dans une liste (cette carte-là).
   **Tout le reste demande un accord** : onglet **Actions → Générer les cartes → Run workflow**, ou
   « [toutes] » dans le message de commit. Une génération trop longue (plus de 200 min) publie ce qui
   est prêt puis se relance d'elle-même pour le reste.
@@ -23,6 +25,23 @@ Packs de cartes hors ligne pour l'appli RustTrip.
 - Rendre le dépôt public ne lance rien : l'Europe se fait à la mise à jour suivante (le 1er), ou
   aussitôt avec « Run workflow ».
 
+## Mise à jour du mois : seulement ce qui a changé
+
+`scripts/trier.sh` décide, carte par carte, avant tout calcul. Une carte est refaite si :
+
+- 3 % de ses routes et de ses lieux ont changé depuis sa fabrication, d'après un échantillon publié
+  avec elle (`<id>.ech`, comparé en quelques secondes) ; mesuré en décembre 2026 sur quinze régions :
+  0,2 à 2,5 % en un mois, 3 à 16 % en trois mois ;
+- ou elle a près de trois mois ;
+- ou la première ligne de `bin/VERSION` a changé (format, ou « Fabrication », à augmenter quand les
+  cartes gagnent à être refaites).
+
+Les autres sont reprises telles quelles, avec leur date : l'appli ne propose pas de les retélécharger.
+Un lot où rien n'a changé ne publie rien. « Run workflow » et « [toutes] » refont tout ce qu'on demande.
+
+`scripts/region.sh` mène trois chantiers de front quand la machine a 14 Go de mémoire (dépôt public) :
+fond de carte ; itinéraires, altitudes et relief ; recherche et lieux.
+
 ## Sources d'une carte
 
 Dernière colonne des listes (lue par `rusttrip-tool sources`, tests dans le dépôt RustTrip) :
@@ -31,7 +50,8 @@ Dernière colonne des listes (lue par `rusttrip-tool sources`, tests dans le dé
   plusieurs extraits de provinces voisines sont réunis en une carte ;
 - `mv:SI`, `mv:DE-BY` : extrait de Movisda (code du pays ou de la région), pour ce qu'openstreetmap.fr
   n'a pas. Coupé net à la frontière, avec un point commun de chaque côté : les itinéraires passent.
-  Ne pas en réunir deux voisins, un chemin coupé y perdrait une moitié ;
+  Ne pas en réunir deux voisins, un chemin coupé y perdrait une moitié : pour une partie d'un pays,
+  l'extrait du pays et les contours de ses provinces (`mv:TH mv.poly:TH-83 …`) ;
 - un extrait suivi de contours (`fr.poly:…`, `mv.poly:…`) ou d'un `bbox=lonmin,latmin,lonmax,latmax` :
   découpé dans l'extrait.
 
@@ -48,6 +68,8 @@ Secours possible : toute l'Europe chaque jour (36 Go) sur
   version précédente tant que l'emprise de la carte (`.cells`) et leur version de calcul
   (`rasters` dans `bin/VERSION`) ne changent pas. « [toutes] [relief] » dans le message de
   commit les fait recalculer.
+- Noms en chinois, japonais, coréen ou thaï : dans les deux écritures, « Renmin Lu (人民路) », d'après
+  OSM ou transcrits par l'outil (`core/src/asian.rs`) ; les kanjis japonais sans nom latin restent seuls.
 - Lignes de transport en commun (`<id>-transit.pmtiles`) : trains, métros, trams, ferries et bus
   d'OSM, avec leur numéro et leur couleur, et leur réseau (`<id>.rtt` : arrêts et parcours)
   pour les itinéraires en transports ; pas de fichier si la région n'en a pas.

@@ -1,0 +1,11 @@
+# Japon
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+japon_kanto | Kantō (Tokyo, Yokohama, Nikkō, Kamakura) | Japon | fr:asia/japan/kanto
+japon_kansai | Kansai (Kyoto, Osaka, Nara, Kōbe, Kōyasan) | Japon | fr:asia/japan/kansai
+japon_chubu | Chūbu (mont Fuji, Nagoya, Takayama, Nagano, Kanazawa) | Japon | fr:asia/japan/chubu
+japon_chugoku | Chūgoku (Hiroshima, Miyajima, Okayama, Matsue) | Japon | fr:asia/japan/chugoku
+japon_kyushu | Kyūshū et Okinawa (Fukuoka, Nagasaki, Beppu, Yakushima) | Japon | fr:asia/japan/kyushu
+japon_shikoku | Shikoku (Matsuyama, Tokushima, 88 temples) | Japon | fr:asia/japan/shikoku
+japon_tohoku | Tōhoku (Sendai, Aomori, Yamagata) | Japon | fr:asia/japan/tohoku
+japon_hokkaido | Hokkaidō (Sapporo, Hakodate, Shiretoko) | Japon | fr:asia/japan/hokkaido

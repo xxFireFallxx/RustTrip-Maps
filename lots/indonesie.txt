@@ -1,0 +1,11 @@
+# Indonésie
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+indonesie_bali | Bali, Lombok et Florès (Ubud, Rinjani, Komodo) | Indonésie | fr:asia/indonesia/bali fr:asia/indonesia/west_nusa_tenggara fr:asia/indonesia/east_nusa_tenggara
+indonesie_java_ouest | Java Ouest (Jakarta, Bandung, Bogor) | Indonésie | fr:asia/indonesia/banten fr:asia/indonesia/jakarta fr:asia/indonesia/west_java
+indonesie_java_centre | Java Centre (Yogyakarta, Borobudur, Semarang) | Indonésie | fr:asia/indonesia/central_java fr:asia/indonesia/yogyakarta
+indonesie_java_est | Java Est (Surabaya, Bromo, Ijen) | Indonésie | fr:asia/indonesia/east_java
+indonesie_sumatra | Sumatra (Medan, lac Toba, Padang, Palembang) | Indonésie | fr:asia/indonesia/aceh fr:asia/indonesia/north_sumatra fr:asia/indonesia/west_sumatra fr:asia/indonesia/riau fr:asia/indonesia/riau_islands fr:asia/indonesia/jambi fr:asia/indonesia/bengkulu fr:asia/indonesia/south_sumatra fr:asia/indonesia/bangka_belitung_islands fr:asia/indonesia/lampung
+indonesie_kalimantan | Kalimantan (Bornéo : Balikpapan, Pontianak, Tanjung Puting) | Indonésie | fr:asia/indonesia/west_kalimantan fr:asia/indonesia/central_kalimantan fr:asia/indonesia/south_kalimantan fr:asia/indonesia/east_kalimantan fr:asia/indonesia/north_kalimantan
+indonesie_sulawesi | Sulawesi (Makassar, pays Toraja, Manado, Bunaken) | Indonésie | fr:asia/indonesia/north_sulawesi fr:asia/indonesia/gorontalo fr:asia/indonesia/central_sulawesi fr:asia/indonesia/west_sulawesi fr:asia/indonesia/south_sulawesi fr:asia/indonesia/southeast_sulawesi
+indonesie_moluques_papouasie | Moluques et Papouasie (Ambon, Raja Ampat, Jayapura) | Indonésie | fr:asia/indonesia/maluku fr:asia/indonesia/north_maluku fr:asia/indonesia/southwest_papua fr:asia/indonesia/west_papua fr:asia/indonesia/papua fr:asia/indonesia/central_papua fr:asia/indonesia/highland_papua fr:asia/indonesia/south_papua

@@ -1,1 +1,2 @@
-Format de graphe : 11 — Format de recherche : 3 — Format des détails : 2 — Format des transports : 1 — Format des randonnées : 1 — Relief, courbes et couverture du sol (rasters : 2)
+Format de graphe : 11 — Format de recherche : 3 — Format des détails : 2 — Format des transports : 1 — Format des randonnées : 1 — Relief, courbes et couverture du sol (rasters : 2) — Fabrication : 1
+Première ligne : écrite dans le catalogue avec chaque carte ; quand elle change, toutes les cartes sont refaites à la mise à jour du mois. « Fabrication » : à augmenter quand elles gagnent à l'être sans changement de format.

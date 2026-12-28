@@ -2,7 +2,8 @@ name: Générer les cartes
 
 # Règle : les cartes ne sont pas régénérées sans accord (minutes GitHub Actions comptées).
 # Se lancent seuls :
-# - la mise à jour des données OSM, une fois par mois (le 1er) : toutes les cartes ;
+# - la mise à jour des données OSM, une fois par mois (le 1er) : les cartes qui ont assez changé, ou
+#   vieilli, ou que l'outil sait mieux faire (`scripts/trier.sh`) ; les autres sont gardées ;
 # - l'ajout d'un pays ou d'une région dans une liste : seulement les cartes absentes de
 #   la version publiée, les autres sont reprises telles quelles.
 # Tout autre envoi (outil, scripts, format des données, ligne modifiée) attend la mise à
@@ -12,7 +13,7 @@ name: Générer les cartes
 # courbes et couverture du sol recalculés), « [détails] » (seulement les détails des lieux
 # absents ou d'un ancien format, quelques minutes).
 #
-# Lots : `regions.txt` est le lot « base », toujours généré. Chaque fichier de `lots/` (Europe)
+# Lots : `regions.txt` est le lot « base », toujours généré. Chaque fichier de `lots/` (Europe, Asie…)
 # est un autre lot : une tâche en parallèle et une version publiée à lui. Ils ne sont générés que
 # si le dépôt est PUBLIC (minutes gratuites) ; dans un dépôt privé, ils sont ignorés, sauf carte
 # demandée par son nom dans « Run workflow », ou variable de dépôt TOUS_LES_LOTS = oui (minutes
@@ -139,41 +140,58 @@ jobs:
           PREV_TAG=$(bin/rusttrip-tool versions "$LOT" < tags.txt | head -1)
           echo "PREV_TAG=$PREV_TAG" >> "$GITHUB_ENV"
           echo "Version précédente : ${PREV_TAG:-aucune}"
-          echo "Cartes à générer : ${ONLY:-toutes}"
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Télécharger Planetiler
-        run: |
-          curl -fsSL -o planetiler.jar \
-            "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
 
       - name: Installer osmium (découpe des régions)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
 
-      - name: Libérer de la place sur le disque
+      - name: Cartes à refaire
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Grands pays (Argentine : ~9 Go d'altitudes, cartes de plusieurs Go) : on retire
-          # les outils préinstallés inutiles ici (.NET, Android, Haskell, CodeQL…).
+          # Mise à jour du mois : seulement les cartes qui ont assez changé. Sinon, ce qu'on a
+          # demandé (vide : toutes).
+          CARTES=$ONLY
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            scripts/trier.sh "$LISTE" a-refaire.txt
+            n=$(wc -l < a-refaire.txt); total=$(grep -v '^\s*#' "$LISTE" | grep -vc '^\s*$')
+            echo "::notice::$LOT : $n cartes à refaire sur $total"
+            if [ "$n" -eq 0 ]; then echo "RIEN=1" >> "$GITHUB_ENV"; fi
+            if [ "$n" -lt "$total" ]; then CARTES=$(xargs < a-refaire.txt); else CARTES=""; fi
+          fi
+          echo "CARTES=$CARTES" >> "$GITHUB_ENV"
+          echo "Cartes à générer : ${CARTES:-toutes}"
+
+      - uses: actions/setup-java@v5
+        if: env.RIEN == ''
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Télécharger Planetiler et libérer de la place
+        if: env.RIEN == ''
+        run: |
+          # Grands pays (Argentine : ~9 Go d'altitudes, cartes de plusieurs Go) : on retire les
+          # outils préinstallés inutiles ici (.NET, Android, Haskell, CodeQL…), pendant que le reste
+          # avance : près de deux minutes par lot.
           df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
-            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
-          df -h /
+          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift > /dev/null 2>&1 &
+          curl -fsSL --retry 5 --retry-all-errors -o planetiler.jar \
+            "https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar"
 
       - name: Générer les packs PMTiles
+        if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }} # relief et courbes repris de la version précédente
         run: |
           mkdir -p out data
+          : > faites.txt
           failed=""
           later=""
           deadline=$(( $(date +%s) + GENERATION_BUDGET_MIN * 60 ))
           while IFS='|' read -r id name group url; do
             id=$(echo "$id" | xargs); url=$(echo "$url" | xargs)
-            if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $id "; then continue; fi
+            if [ -n "$CARTES" ] && ! echo " $CARTES " | grep -q " $id "; then continue; fi
             # Délai dépassé : carte laissée à la génération suivante (lancée à la fin).
             if [ "$(date +%s)" -ge "$deadline" ]; then
               later="$later $id"
@@ -183,6 +201,7 @@ jobs:
             # Une carte en échec n'arrête pas les autres : sa version précédente est reprise.
             if scripts/region.sh "$id" "$url" < /dev/null; then
               echo "::endgroup::"
+              echo "$id" >> faites.txt
             else
               echo "::endgroup::"
               echo "::warning::$id : échec de la génération, version précédente gardée"
@@ -197,13 +216,13 @@ jobs:
           df -h .
 
       - name: Reprendre les cartes non régénérées
-        if: env.PREV_TAG != '' && (env.ONLY != '' || env.FAILED != '' || env.LATER != '')
+        if: env.RIEN == '' && env.PREV_TAG != '' && (env.CARTES != '' || env.FAILED != '' || env.LATER != '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Génération partielle : on récupère les autres cartes de la version précédente.
           mkdir -p prev
-          if ! scripts/precedente.sh prev '*.pmtiles' '*.rtg' '*.rts' '*.rtd' '*.rtt' '*.rth' '*.cells' '*.zpatch' catalog.json; then
+          if ! scripts/precedente.sh prev '*.pmtiles' '*.rtg' '*.rts' '*.rtd' '*.rtt' '*.rth' '*.cells' '*.ech' '*.zpatch' catalog.json; then
             # Publier sans les cartes à reprendre les ferait disparaître de l'appli.
             echo "::error::Version précédente illisible : rien n'est publié"
             exit 1
@@ -212,7 +231,7 @@ jobs:
           # Cartes générées ici : leurs itinéraires sont dans un seul fichier (anciens
           # fichiers à pied et vélo séparés à ne pas reprendre).
           generated=" $(ls out/*.rtg 2>/dev/null | xargs -r -n1 basename | sed 's/\.rtg$//' | xargs) "
-          for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd prev/*.rtt prev/*.rth prev/*.cells; do
+          for f in prev/*.pmtiles prev/*.rtg prev/*.rts prev/*.rtd prev/*.rtt prev/*.rth prev/*.cells prev/*.ech; do
             [ -e "$f" ] || continue
             id=$(basename "$f"); id=${id%%.*}
             # Détails à refaire (absents ou ancien format) : pas de reprise.
@@ -279,6 +298,7 @@ jobs:
           ls -la out/*.rtd 2>/dev/null || true
 
       - name: Débuts d'articles Wikipédia
+        if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -291,6 +311,7 @@ jobs:
           rm -rf prevw out/*.tmp
 
       - name: Correctifs depuis la version précédente
+        if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -304,6 +325,7 @@ jobs:
               # Fichiers annexes : pas de correctif (relief inchangé d'un mois à l'autre,
               # transports : quelques Mo).
               case "$id" in *-relief|*-contours|*-landcover|*-transit) continue ;; esac
+              grep -qx "$id" faites.txt || continue # carte reprise telle quelle
               scripts/precedente.sh prevp "$id.pmtiles" || continue
               cmp -s "prevp/$id.pmtiles" "$f" || \
                 bin/rusttrip-tool patch-make "prevp/$id.pmtiles" "$f" prevp/catalog.json "$id" out || true
@@ -313,6 +335,7 @@ jobs:
             for f in out/*.rtg; do
               id=$(basename "$f" .rtg)
               case "$id" in *-foot|*-bike) continue ;; esac
+              grep -qx "$id" faites.txt || continue
               scripts/precedente.sh prevp "$id.rtg" || continue
               cmp -s "prevp/$id.rtg" "$f" || \
                 bin/rusttrip-tool rtg-patch-make "prevp/$id.rtg" "$f" prevp/catalog.json "$id" out || true
@@ -321,6 +344,7 @@ jobs:
             # Index de recherche (format 3 et plus).
             for f in out/*.rts; do
               id=$(basename "$f" .rts)
+              grep -qx "$id" faites.txt || continue
               scripts/precedente.sh prevp "$id.rts" || continue
               cmp -s "prevp/$id.rts" "$f" || \
                 bin/rusttrip-tool rts-patch-make "prevp/$id.rts" "$f" prevp/catalog.json "$id" out || true
@@ -330,6 +354,7 @@ jobs:
           ls -la out/*.zpatch 2>/dev/null || echo "Aucun correctif."
 
       - name: Catalogue
+        if: env.RIEN == ''
         run: |
           # Rien de généré ni de repris (source injoignable) : la version publiée reste.
           ls out/*.pmtiles > /dev/null 2>&1 || { echo "::error::Aucune carte à publier pour $LOT"; exit 1; }
@@ -343,6 +368,7 @@ jobs:
           cat out/catalog.json
 
       - name: Publier la version
+        if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -354,12 +380,13 @@ jobs:
           fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           shopt -s nullglob
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts out/*.rtd out/*.rtt out/*.rth out/*.zpatch out/*.cells out/catalog.json \
+          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts out/*.rtd out/*.rtt out/*.rth out/*.zpatch out/*.cells out/*.ech out/catalog.json \
             --title "$TITRE" \
             --notes "Données © contributeurs OpenStreetMap (ODbL). Relief : Copernicus DEM. Couverture du sol : ESA WorldCover (CC BY 4.0). Débuts d'articles : Wikipédia (CC BY-SA 4.0). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
             --latest="$DERNIERE"
 
       - name: Catalogue commun à tous les lots
+        if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }}
           PRIVATE: ${{ github.event.repository.private }}

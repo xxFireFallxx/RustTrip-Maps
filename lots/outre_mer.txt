@@ -1,0 +1,14 @@
+# Outre-mer français et Vanuatu
+# Même écriture que regions.txt : identifiant | nom affiché | groupe | sources
+# Lot généré seulement si le dépôt est public, ou si on demande une de ses cartes par son nom.
+guadeloupe | Guadeloupe (Pointe-à-Pitre, la Soufrière, les Saintes, Marie-Galante) | Outre-mer | fr:central-america/guadeloupe
+martinique | Martinique (Fort-de-France, montagne Pelée, les Salines) | Outre-mer | fr:central-america/martinique
+saint_martin | Saint-Martin et Saint-Barthélemy | Outre-mer | fr:central-america/saint_martin fr:central-america/saint_barthelemy
+guyane | Guyane (Cayenne, Kourou, Maroni) | Outre-mer | fr:south-america/guyane
+reunion | La Réunion (Saint-Denis, Mafate, piton de la Fournaise) | Outre-mer | fr:africa/reunion
+mayotte | Mayotte | Outre-mer | fr:africa/mayotte
+nouvelle_caledonie | Nouvelle-Calédonie (Nouméa, île des Pins, Lifou) | Outre-mer | fr:oceania/new_caledonia
+polynesie | Polynésie (Tahiti, Moorea, Bora-Bora, Marquises) | Outre-mer | fr:oceania/polynesie
+wallis_et_futuna | Wallis-et-Futuna | Outre-mer | fr:oceania/wallis_et_futuna
+saint_pierre_et_miquelon | Saint-Pierre-et-Miquelon | Outre-mer | fr:north-america/saint_pierre_et_miquelon
+vanuatu | Vanuatu (Port-Vila, Espiritu Santo, Tanna) | Pacifique | fr:oceania/vanuatu
