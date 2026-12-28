@@ -29,3 +29,27 @@ australia_tasmania | Tasmanie (Hobart, Cradle Mountain, Freycinet) | Australie |
 australia_south | Australie-Méridionale (Adelaide, Kangaroo Island, Flinders Ranges, Coober Pedy) | Australie | https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf https://download.openstreetmap.fr/polygons/oceania/australia/south_australia.poly
 australia_north | Territoire du Nord (Darwin, Kakadu, Alice Springs, Uluru) | Australie | https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf https://download.openstreetmap.fr/polygons/oceania/australia/northern_territory.poly
 australia_west | Australie-Occidentale (Perth, Margaret River, Ningaloo, Kimberley) | Australie | https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf https://download.openstreetmap.fr/polygons/oceania/australia/western_australia.poly
+# France : un extrait par ancienne région, déjà découpé par openstreetmap.fr (les chemins qui
+# passent la frontière sont entiers des deux côtés : on roule d'une carte à l'autre).
+france_alsace | Alsace (Strasbourg, Colmar, route des vins) | France | https://download.openstreetmap.fr/extracts/europe/france/alsace-latest.osm.pbf
+france_aquitaine | Aquitaine (Bordeaux, Arcachon, Biarritz, Périgord) | France | https://download.openstreetmap.fr/extracts/europe/france/aquitaine-latest.osm.pbf
+france_auvergne | Auvergne (Clermont-Ferrand, chaîne des Puys, Cantal) | France | https://download.openstreetmap.fr/extracts/europe/france/auvergne-latest.osm.pbf
+france_basse_normandie | Basse-Normandie (Caen, Mont-Saint-Michel, Cotentin) | France | https://download.openstreetmap.fr/extracts/europe/france/basse_normandie-latest.osm.pbf
+france_bourgogne | Bourgogne (Dijon, Beaune, Morvan) | France | https://download.openstreetmap.fr/extracts/europe/france/bourgogne-latest.osm.pbf
+france_bretagne | Bretagne (Rennes, Brest, Saint-Malo, Belle-Île) | France | https://download.openstreetmap.fr/extracts/europe/france/bretagne-latest.osm.pbf
+france_centre | Centre-Val de Loire (Tours, Orléans, châteaux de la Loire) | France | https://download.openstreetmap.fr/extracts/europe/france/centre-latest.osm.pbf
+france_champagne_ardenne | Champagne-Ardenne (Reims, Troyes, Charleville-Mézières) | France | https://download.openstreetmap.fr/extracts/europe/france/champagne_ardenne-latest.osm.pbf
+france_corse | Corse (Ajaccio, Bastia, Calvi, GR 20) | France | https://download.openstreetmap.fr/extracts/europe/france/corse-latest.osm.pbf
+france_franche_comte | Franche-Comté (Besançon, Belfort, Jura) | France | https://download.openstreetmap.fr/extracts/europe/france/franche_comte-latest.osm.pbf
+france_haute_normandie | Haute-Normandie (Rouen, Le Havre, Étretat) | France | https://download.openstreetmap.fr/extracts/europe/france/haute_normandie-latest.osm.pbf
+france_ile_de_france | Île-de-France (Paris, Versailles, Fontainebleau) | France | https://download.openstreetmap.fr/extracts/europe/france/ile_de_france-latest.osm.pbf
+france_languedoc_roussillon | Languedoc-Roussillon (Montpellier, Nîmes, Perpignan, Cévennes) | France | https://download.openstreetmap.fr/extracts/europe/france/languedoc_roussillon-latest.osm.pbf
+france_limousin | Limousin (Limoges, Brive, plateau de Millevaches) | France | https://download.openstreetmap.fr/extracts/europe/france/limousin-latest.osm.pbf
+france_lorraine | Lorraine (Nancy, Metz, Gérardmer, Vosges) | France | https://download.openstreetmap.fr/extracts/europe/france/lorraine-latest.osm.pbf
+france_midi_pyrenees | Midi-Pyrénées (Toulouse, Gavarnie, Rocamadour, Millau) | France | https://download.openstreetmap.fr/extracts/europe/france/midi_pyrenees-latest.osm.pbf
+france_nord_pas_de_calais | Nord-Pas-de-Calais (Lille, Calais, Côte d'Opale) | France | https://download.openstreetmap.fr/extracts/europe/france/nord_pas_de_calais-latest.osm.pbf
+france_pays_de_la_loire | Pays de la Loire (Nantes, Le Mans, Angers, Vendée) | France | https://download.openstreetmap.fr/extracts/europe/france/pays_de_la_loire-latest.osm.pbf
+france_picardie | Picardie (Amiens, Beauvais, baie de Somme) | France | https://download.openstreetmap.fr/extracts/europe/france/picardie-latest.osm.pbf
+france_poitou_charentes | Poitou-Charentes (Poitiers, La Rochelle, île de Ré) | France | https://download.openstreetmap.fr/extracts/europe/france/poitou_charentes-latest.osm.pbf
+france_paca | Provence-Alpes-Côte d'Azur (Marseille, Nice, Verdon, Écrins) | France | https://download.openstreetmap.fr/extracts/europe/france/provence_alpes_cote_d_azur-latest.osm.pbf
+france_rhone_alpes | Rhône-Alpes (Lyon, Grenoble, Annecy, Mont-Blanc) | France | https://download.openstreetmap.fr/extracts/europe/france/rhone_alpes-latest.osm.pbf

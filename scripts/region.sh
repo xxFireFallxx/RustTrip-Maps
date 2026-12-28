@@ -25,11 +25,12 @@ bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$day"
 bin/rusttrip-tool cells "out/$id.rtg" > "data/$id.cells"
 bin/rusttrip-tool dem-fetch "data/$id.cells" "data/dem-$id"
 # Relief, courbes de niveau et couverture du sol ne dépendent pas d'OpenStreetMap : repris
-# de la version précédente si l'emprise (et la version de leur calcul) n'a pas changé.
+# de la version précédente si elle couvre déjà toute l'emprise (même version de leur calcul).
 { grep -o 'rasters : [0-9]*' bin/VERSION || echo 'rasters : 0'; cat "data/$id.cells"; } > "out/$id.cells"
 reused=""
 if [ -z "${RASTERS_REFRESH:-}" ] && gh release download --pattern "$id.cells" --dir "data/prev-$id" 2>/dev/null \
-  && cmp -s "data/prev-$id/$id.cells" "out/$id.cells"; then
+  && [ "$(head -1 "data/prev-$id/$id.cells")" = "$(head -1 "out/$id.cells")" ] \
+  && [ -z "$(comm -13 <(tail -n +2 "data/prev-$id/$id.cells" | sort) <(tail -n +2 "out/$id.cells" | sort))" ]; then
   gh release download --pattern "$id-relief.pmtiles" --pattern "$id-contours.pmtiles" \
     --pattern "$id-landcover.pmtiles" --dir "data/prev-$id" 2>/dev/null || true
   for f in relief contours landcover; do
@@ -38,7 +39,9 @@ if [ -z "${RASTERS_REFRESH:-}" ] && gh release download --pattern "$id.cells" --
       reused="$reused $f"
     fi
   done
-  echo "Emprise inchangée : repris de la version précédente :${reused:- rien}"
+  # Cases en trop dans l'ancienne version (ports au bout des ferries) : ses fichiers en gardent la liste.
+  [ -z "$reused" ] || cp "data/prev-$id/$id.cells" "out/$id.cells"
+  echo "Emprise déjà couverte : repris de la version précédente :${reused:- rien}"
 fi
 rm -rf "data/prev-$id"
 case "$reused" in *relief*) ;; *) bin/rusttrip-tool relief "data/dem-$id" "out/$id-relief.pmtiles" ;; esac
@@ -51,6 +54,10 @@ esac
 # Itinéraires refaits avec l'altitude : temps selon la pente (marche, vélo, fortes pentes
 # en voiture) et dénivelé.
 bin/rusttrip-tool build "data/$id.osm.pbf" "out/$id.rtg" "$day" --dem "data/dem-$id"
+# Randonnées balisées et sentiers nommés : longueur, dénivelé, durée, difficulté ; un échec
+# n'empêche pas la carte.
+bin/rusttrip-tool hikes-build "data/$id.osm.pbf" "out/$id.rth" --dem "data/dem-$id" \
+  || { echo "::warning::$id : randonnées non produites"; rm -f "out/$id.rth"; }
 rm -rf "data/dem-$id"
 # Index de recherche (lieux, rues, adresses).
 bin/rusttrip-tool search-build "data/$id.osm.pbf" "out/$id.rts"
