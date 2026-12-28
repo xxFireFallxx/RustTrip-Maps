@@ -31,7 +31,7 @@ Packs de cartes hors ligne pour l'appli RustTrip.
 
 - 3 % de ses routes et de ses lieux ont changé depuis sa fabrication, d'après un échantillon publié
   avec elle (`<id>.ech`, comparé en quelques secondes) ; mesuré en décembre 2026 sur quinze régions :
-  0,2 à 2,5 % en un mois, 3 à 16 % en trois mois ;
+  0,2 à 2,5 % en un mois, 2 à 16 % en trois mois ;
 - ou elle a près de trois mois ;
 - ou la première ligne de `bin/VERSION` a changé (format, ou « Fabrication », à augmenter quand les
   cartes gagnent à être refaites).
