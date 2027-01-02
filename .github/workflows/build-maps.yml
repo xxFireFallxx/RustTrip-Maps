@@ -79,7 +79,7 @@ jobs:
           if [ "$TOUS_LES_LOTS" = oui ]; then PRIVATE=false; fi
           # Catalogue publié de chaque lot, pour repérer les cartes ajoutées depuis.
           mkdir -p publie
-          if gh release list --limit 200 --json tagName --jq '.[].tagName' > tags.txt; then
+          if gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName' > tags.txt; then
             for lot in $(bin/rusttrip-tool lots .); do
               tag=$(bin/rusttrip-tool versions "$lot" < tags.txt | head -1)
               if [ -z "$tag" ]; then
@@ -133,7 +133,7 @@ jobs:
           # Liste illisible : on s'arrête tout de suite, plutôt que de publier après des heures
           # une version sans les cartes à reprendre.
           for essai in 1 2 3 4; do
-            gh release list --limit 200 --json tagName --jq '.[].tagName' > tags.txt && break
+            gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName' > tags.txt && break
             [ "$essai" -lt 4 ] || exit 1
             sleep 30
           done
@@ -368,6 +368,7 @@ jobs:
           cat out/catalog.json
 
       - name: Publier la version
+        id: publier
         if: env.RIEN == ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -379,11 +380,17 @@ jobs:
             TAG="cartes-${LOT}-${DATE}-${GITHUB_RUN_NUMBER}"; TITRE="Cartes du ${DATE} : ${LOT}"; DERNIERE=false
           fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          shopt -s nullglob
-          gh release create "$TAG" out/*.pmtiles out/*.rtg out/*.rts out/*.rtd out/*.rtt out/*.rth out/*.zpatch out/*.cells out/*.ech out/catalog.json \
-            --title "$TITRE" \
-            --notes "Données © contributeurs OpenStreetMap (ODbL). Relief : Copernicus DEM. Couverture du sol : ESA WorldCover (CC BY 4.0). Débuts d'articles : Wikipédia (CC BY-SA 4.0). Tuiles générées avec Planetiler (schéma OpenMapTiles), itinéraires avec rusttrip-tool." \
-            --latest="$DERNIERE"
+          scripts/publier.sh "$LOT" "$TAG" "$TITRE" "$DERNIERE" out
+
+      # GitHub refuse toujours : les cartes prêtes sont gardées, à publier sans tout recalculer (voir README).
+      - name: Garder les cartes non publiées
+        if: failure() && steps.publier.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cartes-${{ matrix.lot }}
+          path: out/
+          retention-days: 14
+          compression-level: 0
 
       - name: Catalogue commun à tous les lots
         if: env.RIEN == ''

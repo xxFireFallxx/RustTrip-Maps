@@ -86,6 +86,16 @@ Secours possible : toute l'Europe chaque jour (36 Go) sur
 L'appli lit les cartes avec un jeton GitHub en lecture seule (*Contents: Read-only*, limité à ce
 dépôt), ou sans jeton si le dépôt est public.
 
+## GitHub refuse la publication
+
+`scripts/publier.sh` prépare la version en brouillon, envoie les fichiers, recommence ceux qui manquent (pendant quelques
+minutes), puis la publie. Si GitHub refuse toujours, la tâche échoue, mais les cartes sont gardées 14 jours dans ses fichiers
+(« cartes-<lot> »), et rien n'est à recalculer. À la main, avec `gh` connecté, depuis ce dépôt :
+
+    gh run download <numéro de la tâche> --name cartes-<lot> --dir out
+    scripts/publier.sh <lot> cartes-<lot>-<date>-<numéro> "Cartes du <date> : <lot>" false out
+    scripts/catalogue.sh <lot> cartes-<lot>-<date>-<numéro> out/catalog.json
+
 ## Données et licences
 
 - Cartes, itinéraires, recherche : © contributeurs OpenStreetMap, licence ODbL 1.0
